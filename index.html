@@ -1,0 +1,1948 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060d">
+<meta name="mobile-web-app-capable" content="yes">
+<title>SPACE DISASTER</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#05060d;color:#e8f0ff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 30% 20%,#1b2350 0,#05060d 70%);overflow:auto;z-index:10}
+.card{width:100%;max-width:400px;background:rgba(12,16,34,.9);border:1px solid #2a3570;border-radius:18px;padding:22px;box-shadow:0 0 60px rgba(60,100,255,.2)}
+.logo{margin:0;text-align:center;font-size:42px;line-height:.95;letter-spacing:4px;font-weight:900;color:#fff;direction:ltr}
+.logo span{color:#ff6a1a;text-shadow:0 0 18px #ff4a00}
+.sub{text-align:center;opacity:.7;margin:8px 0 14px;font-size:14px}
+label{display:block;font-size:13px;opacity:.7;margin:10px 0 6px}
+textarea{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #2f3b78;background:#0a0e22;color:#fff;font:12px monospace;direction:ltr;resize:none;user-select:text;-webkit-user-select:text}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #2f3b78;background:#0a0e22;color:#fff;font-size:16px;user-select:text;-webkit-user-select:text}
+button{font-family:inherit;font-size:16px;border:0;border-radius:12px;padding:12px 16px;background:#2a3a8a;color:#fff;cursor:pointer;font-weight:700}
+button:active{transform:scale(.97)}
+button.big{width:100%;margin-top:14px;padding:15px;font-size:18px;background:linear-gradient(135deg,#ff6a1a,#ff2d55)}
+button.go{background:linear-gradient(135deg,#1adb7a,#0fa3ff)}
+button.ghost{width:100%;margin-top:10px;background:transparent;border:1px solid #3a4890}
+.row{display:flex;gap:8px;margin-top:12px}.row input{flex:1}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches div{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px}
+.swatches div.on{border-color:#fff;box-shadow:0 0 12px #fff8}
+.hats div{background:#1a2250;border-radius:10px}
+.err{color:#ff5470;text-align:center;min-height:20px;margin:10px 0 0}
+.bigcode{font-size:64px;text-align:center;font-weight:900;letter-spacing:12px;color:#ffb21a;direction:ltr;text-shadow:0 0 20px #ff8a0088}
+.addr{text-align:center;direction:ltr;font-size:15px;background:#0a0e22;border-radius:10px;padding:10px;margin:8px 0;line-height:1.7}
+.plist div{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#111737;margin-top:6px}
+.plist .dot{width:18px;height:18px;border-radius:50%}
+.plist .st{margin-inline-start:auto;font-size:13px}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud button,#panel,#touch,#help{pointer-events:auto}
+#bars{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:170px;background:rgba(5,8,20,.6);border-radius:12px;padding:8px;font-size:12px}
+.bar{display:flex;align-items:center;gap:6px;margin:3px 0}
+.bar i{font-style:normal;width:18px}
+.bar b{flex:1;height:9px;border-radius:5px;background:#1a1f3a;position:relative;overflow:hidden}
+.bar b::after{content:"";position:absolute;inset:0;width:var(--v,50%);background:var(--c,#3cf);border-radius:5px;transition:width .2s}
+.bar s{text-decoration:none;width:30px;text-align:left;direction:ltr}
+.bar.low b::after{animation:blink .5s infinite}
+@keyframes blink{50%{opacity:.3}}
+#speedo{text-align:center;margin-top:4px;opacity:.8}
+#obj{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(440px,50vw);text-align:center;background:rgba(5,8,20,.6);border-radius:12px;padding:6px 12px}
+#stageName{font-weight:800;color:#ffb21a;font-size:14px}
+#stageGoal{font-size:12px;opacity:.85}
+#stageProg{font-size:12px;color:#5cf;direction:rtl}
+#faults{position:absolute;top:150px;right:8px;width:170px;font-size:12px}
+#faults div{background:rgba(120,10,20,.65);border-radius:8px;padding:4px 8px;margin-top:4px;animation:blink 1.2s infinite}
+#role{position:absolute;top:calc(56px + env(safe-area-inset-top));left:8px;max-width:40vw;font-size:12px;background:rgba(5,8,20,.6);border-radius:10px;padding:6px 10px}
+#btnMenu{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;width:40px;height:40px;padding:0;background:rgba(20,30,70,.8)}
+#help{position:absolute;top:56px;left:8px;width:min(360px,90vw);background:rgba(8,12,30,.95);border-radius:12px;padding:12px;font-size:13px;line-height:1.6}
+#toasts{position:absolute;top:28%;left:50%;transform:translateX(-50%);width:min(520px,90vw);text-align:center}
+#toasts div{background:rgba(10,14,40,.85);border-radius:10px;padding:8px 12px;margin:4px auto;display:table;font-weight:700;animation:pop .25s}
+#toasts .good{background:rgba(10,90,50,.9)}#toasts .bad{background:rgba(140,20,30,.9)}#toasts .warn{background:rgba(130,90,10,.9)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#prompt{position:absolute;bottom:200px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:6px 14px;border-radius:20px;font-size:14px;white-space:nowrap}
+#prompt:empty{display:none}
+#labels div{position:absolute;transform:translate(-50%,-100%);font-size:12px;font-weight:800;text-shadow:0 1px 3px #000;white-space:nowrap}
+#arrow{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);text-align:center}
+#arrow div{font-size:44px;color:#3fffb0;text-shadow:0 0 12px #0f8;transition:transform .1s}
+#arrow span{font-size:13px;background:rgba(0,0,0,.6);border-radius:8px;padding:2px 8px}
+#flash{position:absolute;inset:0;background:#f20;opacity:0;pointer-events:none;transition:opacity .4s}
+/* لمس */
+#touch{position:absolute;inset:auto 0 0 0;height:190px;pointer-events:none}
+#joy{position:absolute;left:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
+#btns{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:210px;height:170px;pointer-events:none}
+.tb{position:absolute;width:62px;height:62px;border-radius:50%;padding:0;background:rgba(30,45,110,.75);border:2px solid rgba(255,255,255,.25);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;line-height:1}
+.tb small{font-size:9px;opacity:.8;margin-top:2px}
+.tb.on{background:rgba(255,120,30,.85)}
+.tb[data-b=act]{width:78px;height:78px;right:0;bottom:0;background:rgba(255,106,26,.8);font-size:26px}
+.tb[data-b=jump]{right:90px;bottom:0}
+.tb[data-b=grab]{right:8px;bottom:88px}
+.tb[data-b=use]{right:84px;bottom:72px}
+.tb[data-b=run]{right:150px;bottom:66px}
+body.desk #touch{display:none}
+body.desk #prompt{bottom:40px}
+/* لوحة المحطة */
+#panel{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(560px,96vw);max-height:62vh;overflow:auto;background:rgba(6,12,30,.92);border:1px solid #2e5ad8;border-radius:16px;padding:10px 12px;box-shadow:0 0 30px #1c4cff55}
+body.seat-pilot #panel{left:auto;right:8px;transform:none;width:min(300px,50vw)}
+.ph{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#6cf;margin-bottom:6px}
+.ph button{padding:6px 12px;font-size:14px;background:#5a1a2a}
+.prow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.prow>span:first-child{width:96px}
+.prow input[type=range]{flex:1;height:34px;padding:0;accent-color:#ff6a1a}
+.prow button{padding:8px 14px;font-size:18px}
+.val{min-width:44px;text-align:center;font-weight:800;direction:ltr}
+.pips{display:flex;gap:3px}.pips i{width:14px;height:20px;border-radius:3px;background:#1a2244}.pips i.on{background:#ffc21a;box-shadow:0 0 6px #fc0}
+#radar{display:block;margin:4px auto;background:#021a14;border-radius:50%;border:2px solid #1f6;width:min(240px,60vw);height:min(240px,60vw)}
+.status{font-size:13px;padding:6px;border-radius:8px;background:#0e1636;margin-top:6px;text-align:center}
+.status.bad{background:#5a1020}.status.good{background:#0d4a2a}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);z-index:20;text-align:center;padding:16px}
+#overlay h2{font-size:42px;margin:0;color:#ff6a1a}
+#overlay p{font-size:18px}
+@media (max-height:500px){#bars{width:150px;font-size:11px;padding:5px}.bar{margin:1px 0}#faults{top:120px}#joy{width:120px;height:120px}#knob{left:35px;top:35px}#panel{max-height:70vh}}
+
+body.seated .tb:not([data-b=act]){display:none}
+body.seated:not(.desk) #panel{bottom:100px}
+body.seat-pilot:not(.desk) #panel{bottom:auto;top:calc(56px + env(safe-area-inset-top));right:190px;max-height:45vh}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block}
+.ic.xl{width:72px;height:72px;color:#ff6a1a}.ic.gold{color:#ffc21a}.ic.green{color:#3fdc7a}.ic.red{color:#ff5470}
+.bar i .ic{color:#9fc3ff}.tb .ic{width:26px;height:26px}.tb[data-b=act]{font-family:system-ui;font-weight:900}
+#arrow div .ic{width:56px;height:56px;color:#3fffb0;filter:drop-shadow(0 0 6px #0f8)}
+.hats div{color:#cfe0ff}.hats div .ic{width:26px;height:26px;pointer-events:none}
+#btnMenu .ic{width:24px;height:24px}
+#radar{width:min(240px,42vh,60vw)!important;height:min(240px,42vh,60vw)!important}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0008}
+
+.tb[data-b=push]{right:150px;bottom:-4px;width:54px;height:54px}
+.tb[data-b=dance]{right:-2px;bottom:160px;width:50px;height:50px}
+#btns{height:220px}
+#captain{position:absolute;left:50%;bottom:120px;transform:translateX(-50%) scale(.8);opacity:0;transition:.25s;max-width:min(560px,80vw);text-align:center;background:linear-gradient(135deg,#1b2a6b,#3a1b6b);border:2px solid #7aa2ff;border-radius:14px;padding:8px 14px;font-weight:800;font-size:15px;box-shadow:0 0 20px #4d6bff88}
+#captain.on{opacity:1;transform:translateX(-50%) scale(1)}
+body.desk #captain{bottom:80px}
+
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- القائمة -->
+<div id="menu" class="screen">
+  <div class="card">
+    <h1 class="logo">SPACE<br><span>DISASTER</span></h1>
+    <p class="sub">كارثة فضائية تعاونية لـ 2-4 لاعبين — بدون إنترنت</p>
+    <label>اسمك</label>
+    <input id="name" maxlength="14" placeholder="رائد فضاء">
+    <label>لونك</label>
+    <div id="colors" class="swatches"></div>
+    <label>القبعة</label>
+    <div id="hats" class="swatches hats"></div>
+    <button id="btnCreate" class="big"><svg-i n="rocket"></svg-i> إنشاء غرفة</button>
+    <div class="row"><input id="code" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة"><button id="btnJoin">انضمام</button></div>
+    <button id="btnJoinRtc" class="ghost"><svg-i n="hand"></svg-i> انضمام برمز دعوة (بدون خادم)</button>
+    <button id="btnSolo" class="ghost">تجربة فردية (بدون خادم)</button>
+    <p id="fileNote" class="sub hidden">بدون خادم: المضيف بينشئ غرفة وبيدعو أصحابه من جواها بزر «دعوة صاحب»، وصاحبه بيضغط «انضمام برمز دعوة». الرمز القصير بيشتغل بس مع server.js.</p>
+    <button id="btnResume" class="ghost hidden"></button>
+    <p id="menuErr" class="err"></p>
+  </div>
+</div>
+
+<!-- غرفة الانتظار -->
+<div id="lobby" class="screen hidden">
+  <div class="card">
+    <p class="sub">رمز الغرفة</p>
+    <div id="lCode" class="bigcode">----</div>
+    <div id="lAddr" class="addr"></div>
+    <div id="lPlayers" class="plist"></div>
+    <p id="lHint" class="sub"></p>
+    <button id="btnReady" class="big"><svg-i n="hand"></svg-i> جاهز</button>
+    <button id="btnStart" class="big go hidden">▶ ابدأ الرحلة</button>
+    <button id="btnInvite" class="ghost hidden"><svg-i n="rocket"></svg-i> دعوة صاحب (بدون خادم)</button>
+    <button id="btnLeave" class="ghost">خروج</button>
+    <p id="lobbyErr" class="err"></p>
+  </div>
+</div>
+
+<!-- لوحة الربط المباشر -->
+<div id="rtcPanel" class="screen hidden" style="z-index:60">
+  <div class="card">
+    <h2 id="rtTitle" style="margin:0 0 6px"></h2>
+    <p id="rtStep" class="sub"></p>
+    <div id="rtOutBox"><textarea id="rtOut" readonly rows="4"></textarea><button id="rtCopy" class="ghost">نسخ الرمز</button></div>
+    <textarea id="rtIn" rows="4"></textarea>
+    <button id="rtGo" class="big"></button>
+    <p id="rtMsg" class="err"></p>
+    <button id="rtClose" class="ghost">إغلاق</button>
+  </div>
+</div>
+
+<!-- واجهة اللعب -->
+<div id="hud" class="hidden">
+  <div id="bars">
+    <div class="bar" data-k="oxy"><i><svg-i n="oxy"></svg-i></i><b></b><s></s></div>
+    <div class="bar" data-k="hull"><i><svg-i n="hull"></svg-i></i><b></b><s></s></div>
+    <div class="bar" data-k="fuel"><i><svg-i n="fuel"></svg-i></i><b></b><s></s></div>
+    <div class="bar" data-k="power"><i><svg-i n="power"></svg-i></i><b></b><s></s></div>
+    <div class="bar" data-k="heat"><i><svg-i n="heat"></svg-i></i><b></b><s></s></div>
+    <div id="speedo">0 م/ث</div>
+  </div>
+  <div id="obj"><div id="stageName"></div><div id="stageGoal"></div><div id="stageProg"></div></div>
+  <div id="faults"></div>
+  <div id="role"></div>
+  <div id="arrow" class="hidden"><div><svg-i n="arrow"></svg-i></div><span></span></div>
+  <div id="toasts"></div>
+  <div id="prompt"></div><div id="cross"></div>
+  <div id="labels"></div>
+  <button id="btnMenu" class="mini"><svg-i n="menu"></svg-i></button>
+  <div id="help" class="hidden">
+    <b>التحكم</b><br>
+    كمبيوتر: WASD حركة · Shift جري · Space قفز · E تفاعل/جلوس · Q حمل وإفلات · R دفش · T رقص · F (مطوّل) استخدام الأداة · Esc قيام · اسحب بالماوس لتدوير الكاميرا<br>
+    جوال: العصا للحركة · اسحب على يمين الشاشة للكاميرا · الأزرار للأفعال<br><br>
+    <b>الأدوات</b>: <svg-i n="ext"></svg-i> طفاية = حريق · <svg-i n="wrench"></svg-i> مفتاح = تسرب/رادار/محرك · <svg-i n="fuse"></svg-i> فيوز = نظام الملاحة · <svg-i n="breaker"></svg-i> القاطع بغرفة الكهربا (E)
+    <br><button id="btnQuit" class="ghost">مغادرة اللعبة</button>
+  </div>
+
+  <!-- لوحات المحطات -->
+  <div id="panel" class="hidden">
+    <div class="ph"><span id="pTitle"></span><button id="pExit">قيام <svg-i n="close"></svg-i></button></div>
+    <div id="pBody"></div>
+  </div>
+
+  <!-- تحكم اللمس -->
+  <div id="touch">
+    <div id="joy"><div id="knob"></div></div>
+    <div id="btns">
+      <button data-b="jump" class="tb"><svg-i n="jump"></svg-i><small>قفز</small></button>
+      <button data-b="run" class="tb"><svg-i n="run"></svg-i><small>جري</small></button>
+      <button data-b="use" class="tb"><svg-i n="use"></svg-i><small>استخدام</small></button>
+      <button data-b="grab" class="tb"><svg-i n="grab"></svg-i><small>حمل</small></button>
+      <button data-b="push" class="tb"><svg-i n="push"></svg-i><small>دفش</small></button>
+      <button data-b="dance" class="tb"><svg-i n="dance"></svg-i><small>رقص</small></button>
+      <button data-b="act" class="tb big">E<small>تفاعل</small></button>
+    </div>
+  </div>
+  <div id="flash"></div><div id="captain"></div>
+</div>
+
+<div id="overlay" class="hidden"><div><h2 id="ovT"></h2><p id="ovP"></p></div></div>
+
+<script>
+// تخطيط السفينة المشترك بين الخادم والمتصفح
+(function (root) {
+  const H = 3.4; // ارتفاع السقف
+  const rooms = [
+    { id: 'corr', name: 'الممر', x0: -2, x1: 2, z0: -18, z1: 20, floor: [0.22, 0.24, 0.28] },
+    { id: 'cock', name: 'غرفة القيادة', x0: -7, x1: 7, z0: -28, z1: -18, floor: [0.18, 0.22, 0.3], light: [0.5, 0.7, 1.0] },
+    { id: 'nav', name: 'غرفة الملاحة', x0: -10, x1: -2, z0: -16, z1: -8, floor: [0.16, 0.24, 0.24], light: [0.3, 1.0, 0.8] },
+    { id: 'power', name: 'غرفة الكهرباء', x0: -10, x1: -2, z0: -6, z1: 2, floor: [0.25, 0.23, 0.16], light: [1.0, 0.85, 0.3] },
+    { id: 'lab', name: 'المختبر', x0: -10, x1: -2, z0: 4, z1: 12, floor: [0.2, 0.26, 0.2], light: [0.6, 1.0, 0.6] },
+    { id: 'store', name: 'مخزن الأدوات', x0: 2, x1: 10, z0: -16, z1: -8, floor: [0.24, 0.2, 0.17], light: [1.0, 0.75, 0.5] },
+    { id: 'crew', name: 'غرف الطاقم', x0: 2, x1: 10, z0: -6, z1: 4, floor: [0.22, 0.18, 0.26], light: [0.9, 0.6, 1.0] },
+    { id: 'lock', name: 'منطقة الخروج', x0: 2, x1: 10, z0: 6, z1: 12, floor: [0.2, 0.2, 0.2], light: [1.0, 0.5, 0.3] },
+    { id: 'eng', name: 'غرفة المحركات', x0: -8, x1: 8, z0: 20, z1: 31, floor: [0.26, 0.18, 0.16], light: [1.0, 0.5, 0.25] },
+  ];
+  // الأبواب: axis = المحور الذي يمتد عليه الباب
+  const doors = [
+    { id: 0, x: 0, z: -18, axis: 'x', room: 'cock' },
+    { id: 1, x: -2, z: -12, axis: 'z', room: 'nav' },
+    { id: 2, x: -2, z: -2, axis: 'z', room: 'power' },
+    { id: 3, x: -2, z: 8, axis: 'z', room: 'lab' },
+    { id: 4, x: 2, z: -12, axis: 'z', room: 'store' },
+    { id: 5, x: 2, z: -1, axis: 'z', room: 'crew' },
+    { id: 6, x: 2, z: 9, axis: 'z', room: 'lock' },
+    { id: 7, x: 0, z: 20, axis: 'x', room: 'eng' },
+  ];
+  const DOOR_W = 2.4;
+  const stations = {
+    PILOT: { x: 0, z: -25.6, yaw: 0, name: 'الطيار', icon: 'pilot' },
+    NAV: { x: -8.9, z: -12, yaw: Math.PI / 2, name: 'الملاح', icon: 'radar' },
+    POWER: { x: -8.9, z: -2.5, yaw: Math.PI / 2, name: 'مسؤول الطاقة', icon: 'power' },
+    ENGINEER: { x: 6.9, z: 23, yaw: -Math.PI / 2, name: 'المهندس', icon: 'wrench' },
+  };
+  // yaw هنا = الاتجاه الذي ينظر إليه اللاعب عند الجلوس (0 = -z)
+  const fixtures = {
+    lever: { x: -9.6, z: 0.6, name: 'قاطع الكهرباء' },
+    tank: { x: -5, z: 28.5, name: 'خزان الوقود' },
+    radar: { x: -6, z: -15.5, name: 'وحدة الرادار' },
+    core: { x: 0, z: 27, name: 'المحرك الرئيسي' },
+    airlockDoor: { x: 10, z: 9, name: 'باب الفضاء' },
+  };
+  const firePts = [
+    { x: -6, z: 8, room: 'lab' }, { x: 3, z: 25, room: 'eng' }, { x: 6, z: -2, room: 'crew' },
+    { x: 0, z: 5, room: 'corr' }, { x: -6, z: -4, room: 'power' }, { x: 6, z: -11, room: 'store' },
+    { x: 4, z: -21, room: 'cock' },
+  ];
+  const leakPts = [
+    { x: 1.6, z: -6, room: 'corr' }, { x: -9.6, z: 10, room: 'lab' }, { x: 9.6, z: 7.5, room: 'lock' },
+    { x: 6.6, z: -23, room: 'cock' }, { x: 9.6, z: 2, room: 'crew' }, { x: -1.6, z: 15, room: 'corr' },
+  ];
+  const itemSpawns = [
+    { type: 'banana', x: 5, z: 0 }, { type: 'banana', x: 0.5, z: -3 }, { type: 'banana', x: -5, z: 22 }, { type: 'duck', x: -5, z: 10 },
+    { type: 'ext', x: 4.5, z: -15 }, { type: 'ext', x: 5.4, z: -15 }, { type: 'ext', x: -5.5, z: -19.5 }, { type: 'ext', x: -6, z: 21.5 },
+    { type: 'wrench', x: 7, z: -15 }, { type: 'wrench', x: 8, z: -15 }, { type: 'wrench', x: 5, z: 22 },
+    { type: 'fuse', x: 4.5, z: -9 }, { type: 'fuse', x: 5.5, z: -9 }, { type: 'fuse', x: 6.5, z: -9 },
+  ];
+  const fuelSpawns = [{ x: 5, z: 8 }, { x: 6.5, z: 10.5 }, { x: 8, z: 8 }, { x: 7, z: 7 }];
+  const spawns = [{ x: 0, z: -4 }, { x: 0, z: 0 }, { x: 0, z: 4 }, { x: 0, z: -8 }];
+  const ITEM = {
+    ext: { name: 'طفاية حريق', fixes: ['fire'] },
+    wrench: { name: 'مفتاح ربط', fixes: ['leak', 'engine', 'radar'] },
+    fuse: { name: 'فيوز', fixes: ['nav'] },
+    fuel: { name: 'خلية وقود', fixes: [] },
+    banana: { name: 'قشرة موز', fixes: [] },
+    duck: { name: 'بطة مطاط', fixes: [] },
+  };
+  const FAULT = {
+    fire: { name: 'حريق', tool: 'ext' },
+    leak: { name: 'تسرب أكسجين', tool: 'wrench' },
+    radar: { name: 'عطل الرادار', tool: 'wrench' },
+    engine: { name: 'عطل المحرك', tool: 'wrench' },
+    nav: { name: 'تلف نظام الملاحة', tool: 'fuse' },
+    breaker: { name: 'انقطاع الكهرباء', tool: null },
+  };
+  const L = { H, rooms, doors, DOOR_W, stations, fixtures, firePts, leakPts, itemSpawns, fuelSpawns, spawns, ITEM, FAULT };
+  if (typeof module !== 'undefined') module.exports = L; else root.LAYOUT = L;
+})(this);
+
+</script>
+<script>
+// أيقونات مرسومة يدوياً (SVG) - بدون إيموجي
+const ICONS = (() => {
+  const P = {
+    oxy: '<circle cx="8" cy="14" r="5"/><circle cx="16" cy="9" r="4"/><circle cx="17" cy="18" r="2.5"/>',
+    hull: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    fuel: '<rect x="4" y="5" width="11" height="16" rx="2"/><path d="M7 9h5M15 9l3 2v7a2 2 0 0 0 2 0V8l-3-3"/>',
+    power: '<path d="M13 2L5 14h6l-1 8 8-12h-6z" fill="currentColor"/>',
+    heat: '<path d="M10 4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/><path d="M12 9v7"/>',
+    fire: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="currentColor" fill-opacity=".35"/><path d="M12 22a3 3 0 0 1-3-3c0-2 2-3 3-5 1 2 3 3 3 5a3 3 0 0 1-3 3z" fill="currentColor"/>',
+    leak: '<path d="M4 8c3-2 5 2 8 0s5-2 8 0M4 13c3-2 5 2 8 0s5-2 8 0M4 18c3-2 5 2 8 0s5-2 8 0"/>',
+    radar: '<path d="M4 18A10 10 0 0 1 18 4"/><path d="M8 18a6 6 0 0 1 10-10"/><circle cx="12" cy="13" r="1.6" fill="currentColor"/><path d="M12 13l7-7"/><path d="M6 22h12"/>',
+    engine: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    nav: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/>',
+    breaker: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 7v6"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/>',
+    ext: '<rect x="8" y="8" width="8" height="14" rx="3" fill="currentColor" fill-opacity=".35"/><path d="M10 8V5h4v3M14 5h4l2 3M12 3V2"/>',
+    wrench: '<path d="M14.5 3.5a5 5 0 0 0-6 6.5L3 15.5 5.5 18l1-1 1.5 1.5L10 16.5l-1-1 4-4a5 5 0 0 0 6.5-6l-3 3-3-1-1-3z"/>',
+    fuse: '<rect x="8" y="5" width="8" height="14" rx="2" fill="currentColor" fill-opacity=".35"/><path d="M12 2v3M12 19v3M10 9h4M10 15h4"/>',
+    cell: '<rect x="7" y="4" width="10" height="17" rx="2" fill="currentColor" fill-opacity=".3"/><path d="M10 2h4M12 9l-2 4h4l-2 4"/>',
+    jump: '<path d="M12 20V5M6 11l6-6 6 6"/><path d="M5 22h14"/>',
+    run: '<path d="M5 6l5 6-5 6M12 6l5 6-5 6"/>',
+    use: '<path d="M4 12h6l2-3h4v6h-4l-2-3"/><path d="M18 10l3-2M18 12h4M18 14l3 2"/>',
+    grab: '<path d="M7 12V6a1.5 1.5 0 0 1 3 0v5V4a1.5 1.5 0 0 1 3 0v7V5a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7-3 0-4.5-1.5-6-4l-2.5-4a1.5 1.5 0 0 1 2.5-1.5z"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    pilot: '<path d="M12 4v10"/><circle cx="12" cy="4" r="2" fill="currentColor"/><rect x="5" y="14" width="14" height="6" rx="2"/>',
+    crown: '<path d="M3 18l2-10 5 5 2-8 2 8 5-5 2 10z" fill="currentColor" fill-opacity=".4"/>',
+    check: '<path d="M5 12l5 5 9-10"/>',
+    warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".8" fill="currentColor"/>',
+    wait: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>',
+    rocket: '<path d="M12 2c4 3 5 8 4 13H8C7 10 8 5 12 2z"/><circle cx="12" cy="9" r="1.8"/><path d="M8 15l-3 4h4M16 15l3 4h-4M10 19l2 3 2-3"/>',
+    play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
+    hand: '<path d="M12 3v9M8 6v7M16 6v7M5 12c0 5 3 9 7 9s7-4 7-9v-3"/>',
+    up: '<path d="M12 4l7 10H5z" fill="currentColor"/>', down: '<path d="M12 20l7-10H5z" fill="currentColor"/>',
+    hat0: '<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
+    hat1: '<path d="M12 21v-12"/><circle cx="12" cy="6" r="3" fill="#ff3b3b" stroke="#ff3b3b"/><path d="M6 21h12"/>',
+    hat2: '<path d="M12 3l7 16H5z" fill="currentColor" fill-opacity=".4"/>',
+    hat3: '<path d="M4 15a8 8 0 0 1 16 0z" fill="currentColor" fill-opacity=".4"/><path d="M20 15h3"/>',
+    arrow: '<path d="M3 12h14M12 5l8 7-8 7" stroke-width="3"/>',
+    retry: '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',
+    push: '<circle cx="7" cy="5" r="2.5"/><path d="M7 8l-1 6 3 3v4M6 14l-2 7M7 10l6-1M16 6l5 3-5 3"/>',
+    dance: '<circle cx="12" cy="4" r="2.5"/><path d="M12 7v7l-4 7M12 14l4 7M12 9l-6-4M12 9l6-3"/><path d="M3 15l1.5-1M20 13l1.5 1"/>',
+    person: '<circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  };
+  const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`;
+  return { ic, P };
+})();
+const ic = ICONS.ic;
+
+</script>
+<script>
+// محرك رسوم WebGL صغير مكتوب من الصفر (بدون مكتبات)
+const M4 = {
+  create() { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
+  persp(o, fov, asp, n, f) { const t = 1 / Math.tan(fov / 2); o.fill(0); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; },
+  lookAt(o, e, c, u) {
+    let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2]; let l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+    let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0; o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0; o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+    o[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); o[13] = -(yx * e[0] + yy * e[1] + yz * e[2]); o[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); o[15] = 1; return o;
+  },
+  mul(o, a, b) {
+    const r = new Float32Array(16);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) r[j * 4 + i] = a[i] * b[j * 4] + a[4 + i] * b[j * 4 + 1] + a[8 + i] * b[j * 4 + 2] + a[12 + i] * b[j * 4 + 3];
+    o.set(r); return o;
+  },
+  // T * Ry * Rx * Rz * S
+  trs(o, x, y, z, rx, ry, rz, sx, sy, sz) {
+    const cx = Math.cos(rx), sxn = Math.sin(rx), cy = Math.cos(ry), syn = Math.sin(ry), cz = Math.cos(rz), szn = Math.sin(rz);
+    const m00 = cy * cz + syn * sxn * szn, m01 = -cy * szn + syn * sxn * cz, m02 = syn * cx;
+    const m10 = cx * szn, m11 = cx * cz, m12 = -sxn;
+    const m20 = -syn * cz + cy * sxn * szn, m21 = syn * szn + cy * sxn * cz, m22 = cy * cx;
+    o[0] = m00 * sx; o[1] = m10 * sx; o[2] = m20 * sx; o[3] = 0;
+    o[4] = m01 * sy; o[5] = m11 * sy; o[6] = m21 * sy; o[7] = 0;
+    o[8] = m02 * sz; o[9] = m12 * sz; o[10] = m22 * sz; o[11] = 0;
+    o[12] = x; o[13] = y; o[14] = z; o[15] = 1; return o;
+  },
+};
+
+class Renderer {
+  constructor(canvas) {
+    const gl = this.gl = canvas.getContext('webgl', { antialias: true, alpha: false }) || canvas.getContext('experimental-webgl');
+    if (!gl) throw new Error('المتصفح ما بيدعم WebGL');
+    this.canvas = canvas;
+    gl.getExtension('OES_element_index_uint');
+    const vs = `attribute vec3 aP; attribute vec3 aN; uniform mat4 uM, uVP; varying vec3 vN, vW;
+      void main(){ vec4 w=uM*vec4(aP,1.); vW=w.xyz; vN=mat3(uM)*aN; gl_Position=uVP*w; }`;
+    const fs = `precision highp float; varying vec3 vN, vW;
+      uniform vec3 uC, uE, uAmb, uSunD, uSunC, uCam; uniform vec3 uLP[8]; uniform vec3 uLC[8]; uniform float uA;
+      void main(){ vec3 n=normalize(vN); vec3 c=uAmb*(0.65+0.35*n.y);
+        c+=uSunC*max(dot(n,uSunD),0.);
+        for(int i=0;i<8;i++){ vec3 d=uLP[i]-vW; float l=length(d)+0.001; c+=uLC[i]*(max(dot(n,d/l),0.)*0.8+0.2)/(1.+l*l*0.05); }
+        vec3 v=normalize(uCam-vW); float rim=pow(1.-max(dot(n,v),0.),3.)*0.15;
+        gl_FragColor=vec4(uC*c+uE+rim*uC, uA); }`;
+    this.prog = this.mkProg(vs, fs);
+    const p = this.prog; gl.useProgram(p);
+    this.loc = {};
+    for (const n of ['uM', 'uVP', 'uC', 'uE', 'uAmb', 'uSunD', 'uSunC', 'uCam', 'uA', 'uLP', 'uLC']) this.loc[n] = gl.getUniformLocation(p, n);
+    this.aP = gl.getAttribLocation(p, 'aP'); this.aN = gl.getAttribLocation(p, 'aN');
+    // نجوم
+    this.starProg = this.mkProg(`attribute vec3 aP; attribute float aS; uniform mat4 uVP; varying float vS; void main(){ gl_Position=uVP*vec4(aP,1.); gl_Position.z=gl_Position.w*0.9999; gl_PointSize=aS; vS=aS; }`,
+      `precision mediump float; varying float vS; void main(){ vec2 d=gl_PointCoord-0.5; float a=1.-smoothstep(0.1,0.5,length(d)); gl_FragColor=vec4(vec3(0.8,0.9,1.)*a*(0.5+vS*0.25),1.); }`);
+    this.meshes = {};
+    this.mkMesh('box', this.boxGeo());
+    this.mkMesh('cyl', this.cylGeo(14));
+    this.mkMesh('sph', this.sphGeo(14, 10, 0));
+    this.mkMesh('rock', this.sphGeo(9, 7, 0.28));
+    this.mkMesh('cone', this.coneGeo(10));
+    this.model = M4.create(); this.vp = M4.create(); this.view = M4.create(); this.proj = M4.create();
+    this.lights = new Float32Array(24); this.lightC = new Float32Array(24);
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+  }
+  mkProg(vsS, fsS) {
+    const gl = this.gl; const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vsS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fsS)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p;
+  }
+  mkMesh(name, g) {
+    const gl = this.gl; const m = { n: g.i.length };
+    m.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.v), gl.STATIC_DRAW);
+    m.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.i), gl.STATIC_DRAW);
+    this.meshes[name] = m;
+  }
+  boxGeo() {
+    const v = [], i = [];
+    const F = [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]];
+    for (const n of F) {
+      const u = Math.abs(n[1]) === 1 ? [1, 0, 0] : [0, 1, 0];
+      const w = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
+      const b = v.length / 6;
+      for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) v.push(0.5 * (n[0] + a * w[0] + c * u[0]), 0.5 * (n[1] + a * w[1] + c * u[1]), 0.5 * (n[2] + a * w[2] + c * u[2]), ...n);
+      i.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    }
+    return { v, i };
+  }
+  cylGeo(s) {
+    const v = [], i = [];
+    for (let k = 0; k <= s; k++) { const a = k / s * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a); v.push(c * 0.5, -0.5, sn * 0.5, c, 0, sn, c * 0.5, 0.5, sn * 0.5, c, 0, sn); }
+    for (let k = 0; k < s; k++) { const b = k * 2; i.push(b, b + 1, b + 3, b, b + 3, b + 2); }
+    for (const y of [0.5, -0.5]) { const c0 = v.length / 6; v.push(0, y, 0, 0, Math.sign(y), 0); for (let k = 0; k <= s; k++) { const a = k / s * Math.PI * 2; v.push(Math.cos(a) * 0.5, y, Math.sin(a) * 0.5, 0, Math.sign(y), 0); } for (let k = 0; k < s; k++) y > 0 ? i.push(c0, c0 + k + 2, c0 + k + 1) : i.push(c0, c0 + k + 1, c0 + k + 2); }
+    return { v, i };
+  }
+  coneGeo(s) {
+    const v = [], i = [];
+    for (let k = 0; k < s; k++) { const a0 = k / s * Math.PI * 2, a1 = (k + 1) / s * Math.PI * 2, am = (a0 + a1) / 2; const b = v.length / 6; const nx = Math.cos(am) * 0.9, ny = 0.45, nz = Math.sin(am) * 0.9; v.push(Math.cos(a0) * 0.5, -0.5, Math.sin(a0) * 0.5, nx, ny, nz, 0, 0.5, 0, nx, ny, nz, Math.cos(a1) * 0.5, -0.5, Math.sin(a1) * 0.5, nx, ny, nz); i.push(b, b + 1, b + 2); }
+    return { v, i };
+  }
+  sphGeo(sx, sy, noise) {
+    const v = [], i = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const radii = [];
+    for (let y = 0; y <= sy; y++) for (let x = 0; x <= sx; x++) radii.push(x === sx ? null : 1 - noise * rnd());
+    for (let y = 0; y <= sy; y++) for (let x = 0; x <= sx; x++) {
+      const th = y / sy * Math.PI, ph = x / sx * Math.PI * 2; let r = radii[y * (sx + 1) + (x % sx)]; if (y === 0 || y === sy) r = 1 - noise * 0.5;
+      const nx = Math.sin(th) * Math.cos(ph), ny = Math.cos(th), nz = Math.sin(th) * Math.sin(ph);
+      v.push(nx * r * 0.5, ny * r * 0.5, nz * r * 0.5, nx, ny, nz);
+    }
+    for (let y = 0; y < sy; y++) for (let x = 0; x < sx; x++) { const a = y * (sx + 1) + x, b = a + sx + 1; i.push(a, a + 1, b, a + 1, b + 1, b); }
+    return { v, i };
+  }
+  makeStars(n) {
+    const gl = this.gl, d = [];
+    for (let k = 0; k < n; k++) { let x, y, z, l; do { x = Math.random() * 2 - 1; y = Math.random() * 2 - 1; z = Math.random() * 2 - 1; l = Math.hypot(x, y, z); } while (l > 1 || l < 0.1); d.push(x / l * 2000, y / l * 2000, z / l * 2000, 1 + Math.random() * 2.5); }
+    this.starBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.starBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); this.starN = n;
+  }
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75), c = this.canvas;
+    const w = Math.floor(c.clientWidth * dpr), h = Math.floor(c.clientHeight * dpr);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    this.gl.viewport(0, 0, w, h); this.aspect = w / h;
+  }
+  begin(eye, target, fov, amb, sunD, sunC) {
+    const gl = this.gl; this.resize();
+    gl.clearColor(0.01, 0.01, 0.03, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    M4.persp(this.proj, fov, this.aspect, 0.08, 4000); M4.lookAt(this.view, eye, target, [0, 1, 0]); M4.mul(this.vp, this.proj, this.view);
+    // النجوم مثبتة على الكاميرا
+    if (this.starBuf) {
+      const vr = new Float32Array(this.view); vr[12] = vr[13] = vr[14] = 0; const svp = M4.mul(M4.create(), this.proj, vr);
+      if (this.starRot) M4.mul(svp, svp, this.starRot);
+      gl.useProgram(this.starProg); gl.depthMask(false);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.starProg, 'uVP'), false, svp);
+      const a = gl.getAttribLocation(this.starProg, 'aP'), s = gl.getAttribLocation(this.starProg, 'aS');
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.starBuf); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(s); gl.vertexAttribPointer(s, 1, gl.FLOAT, false, 16, 12);
+      gl.drawArrays(gl.POINTS, 0, this.starN); gl.disableVertexAttribArray(s); gl.depthMask(true);
+    }
+    gl.useProgram(this.prog);
+    gl.uniformMatrix4fv(this.loc.uVP, false, this.vp);
+    gl.uniform3fv(this.loc.uAmb, amb); gl.uniform3fv(this.loc.uSunD, sunD); gl.uniform3fv(this.loc.uSunC, sunC); gl.uniform3fv(this.loc.uCam, eye);
+    gl.uniform3fv(this.loc.uLP, this.lights); gl.uniform3fv(this.loc.uLC, this.lightC);
+    gl.enableVertexAttribArray(this.aP); gl.enableVertexAttribArray(this.aN);
+    this.cur = null; this.alpha = 1; gl.uniform1f(this.loc.uA, 1);
+  }
+  sun(d, c) { this.gl.uniform3fv(this.loc.uSunD, d); this.gl.uniform3fv(this.loc.uSunC, c); }
+  setAlpha(a) { const gl = this.gl; if (a < 1 && this.alpha === 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); } if (a === 1 && this.alpha < 1) { gl.disable(gl.BLEND); gl.depthMask(true); } this.alpha = a; gl.uniform1f(this.loc.uA, a); }
+  additive(on) { const gl = this.gl; if (on) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false); } else { gl.disable(gl.BLEND); gl.depthMask(true); } }
+  // رسم مجسم
+  draw(mesh, x, y, z, sx, sy, sz, col, emis, rx = 0, ry = 0, rz = 0, mat) {
+    const gl = this.gl, m = this.meshes[mesh];
+    if (this.cur !== m) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+      gl.vertexAttribPointer(this.aP, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(this.aN, 3, gl.FLOAT, false, 24, 12); this.cur = m;
+    }
+    if (mat) gl.uniformMatrix4fv(this.loc.uM, false, mat);
+    else { M4.trs(this.model, x, y, z, rx, ry, rz, sx, sy, sz); gl.uniformMatrix4fv(this.loc.uM, false, this.model); }
+    gl.uniform3fv(this.loc.uC, col); gl.uniform3fv(this.loc.uE, emis || ZERO3);
+    gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+  }
+  project(x, y, z) {
+    const m = this.vp; const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+    if (cw <= 0.1) return null; return [(cx / cw * 0.5 + 0.5) * this.canvas.clientWidth, (1 - (cy / cw * 0.5 + 0.5)) * this.canvas.clientHeight];
+  }
+}
+const ZERO3 = new Float32Array([0, 0, 0]);
+function hex3(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+
+// أصوات مولّدة (بدون ملفات)
+const SFX = {
+  ctx: null,
+  init() { if (!this.ctx) try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+  tone(f, d, type = 'square', vol = 0.08, slide = 0) {
+    const c = this.ctx; if (!c) return; const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, c.currentTime); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), c.currentTime + d);
+    g.gain.setValueAtTime(vol, c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + d);
+    o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + d);
+  },
+  noise(d, vol = 0.2, freq = 800) {
+    const c = this.ctx; if (!c) return; const b = c.createBuffer(1, c.sampleRate * d, c.sampleRate), a = b.getChannelData(0);
+    for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
+    s.connect(f).connect(g).connect(c.destination); s.start();
+  },
+  jump() { this.tone(180, 0.25, 'sine', 0.08, 500); },
+  pick() { this.tone(600, 0.08, 'triangle', 0.08, 200); },
+  drop() { this.tone(300, 0.1, 'triangle', 0.08, -150); },
+  click() { this.tone(900, 0.04, 'square', 0.04); },
+  good() { this.tone(520, 0.12, 'triangle', 0.08); setTimeout(() => this.tone(780, 0.18, 'triangle', 0.08), 110); },
+  bad() { this.tone(200, 0.3, 'sawtooth', 0.07, -80); },
+  boom(p) { this.noise(0.8, 0.3 + p * 0.4, 400); this.tone(80, 0.6, 'sine', 0.3, -40); },
+  spray() { this.noise(0.12, 0.05, 3000); },
+  bonk() { this.tone(180, 0.12, 'square', 0.08, -100); },
+  scream() { const c = this.ctx; if (!c) return; const o = c.createOscillator(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(900, c.currentTime); o.frequency.exponentialRampToValueAtTime(300, c.currentTime + 0.9); l.frequency.value = 9; lg.gain.value = 40; l.connect(lg).connect(o.frequency); g.gain.setValueAtTime(0.07, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.95); o.connect(g).connect(c.destination); o.start(); l.start(); o.stop(c.currentTime + 1); l.stop(c.currentTime + 1); },
+  honk() { this.tone(220, 0.25, 'square', 0.07, -30); setTimeout(() => this.tone(180, 0.3, 'square', 0.07, -40), 120); },
+  slip() { this.tone(400, 0.4, 'sine', 0.08, 1400); setTimeout(() => this.boom(0.1), 450); },
+  squeak() { this.tone(1400, 0.12, 'square', 0.05, 600); setTimeout(() => this.tone(1800, 0.1, 'square', 0.05, -500), 110); },
+  alarm() { this.tone(880, 0.15, 'square', 0.03); setTimeout(() => this.tone(660, 0.15, 'square', 0.03), 160); },
+};
+
+</script>
+<script>
+// منطق اللعبة المشترك: يشتغل على الخادم أو داخل المتصفح (اللعب الفردي)
+(function (root) {
+function makeCore(L, env) {
+// ---------------- الغرف ----------------
+const rooms = new Map();
+const COLORS = ['#ff7a1a', '#2fd4ff', '#b6ff3b', '#ff4fd8', '#ffe14d', '#ffffff'];
+const ROLES = { PILOT: 'الطيار', NAV: 'الملاح', ENGINEER: 'المهندس', POWER: 'مسؤول الطاقة' };
+function code4() { let c; do { c = String(Math.floor(1000 + Math.random() * 9000)); } while (rooms.has(c)); return c; }
+function newId() { return Math.random().toString(16).slice(2, 14); }
+
+function onConnection(c) {
+  let room = null, me = null;
+  c.onmsg = m => {
+    if (m.t === 'create' || m.t === 'join') {
+      if (m.t === 'create') { room = { code: code4(), players: new Map(), host: null, state: 'lobby', game: null }; rooms.set(room.code, room); }
+      else {
+        room = rooms.get(String(m.code || '').trim());
+        if (!room) return c.send({ t: 'err', msg: 'ما في غرفة بهالرمز' });
+      }
+      // إعادة الاتصال
+      if (m.pid && room.players.has(m.pid)) { me = room.players.get(m.pid); if (me.conn && me.conn !== c) me.conn.onclose = null, me.conn.close(); }
+      else {
+        if (room.players.size >= 4) return c.send({ t: 'err', msg: 'الغرفة ممتلئة (4 لاعبين)' });
+        if (room.state !== 'lobby') return c.send({ t: 'err', msg: 'الجولة بدأت، استنى الجولة الجاية' });
+        me = { pid: m.pid || newId(), name: String(m.name || 'رائد').slice(0, 14), color: m.color || COLORS[room.players.size], hat: m.hat | 0, ready: false, roles: [], x: 0, y: 0, z: 0, ry: 0, an: 0, seat: null };
+        room.players.set(me.pid, me);
+      }
+      me.conn = c; me.connected = true; me.gone = 0;
+      if (!room.host || !room.players.has(room.host)) room.host = me.pid;
+      c.send({ t: 'joined', pid: me.pid, code: room.code, ips: env.ips(), port: env.port });
+      if (room.state === 'play') c.send({ t: 'start', g: initPacket(room), roles: me.roles });
+      broadcastLobby(room);
+      return;
+    }
+    if (!room || !me) return;
+    const g = room.game;
+    switch (m.t) {
+      case 'profile': me.name = String(m.name || me.name).slice(0, 14); me.color = m.color || me.color; me.hat = m.hat | 0; broadcastLobby(room); break;
+      case 'ready': me.ready = !!m.v; broadcastLobby(room); break;
+      case 'start':
+        if (room.host !== me.pid || room.state !== 'lobby') return;
+        if ([...room.players.values()].some(p => !p.ready && p.connected)) return c.send({ t: 'err', msg: 'مش كل اللاعبين جاهزين' });
+        startGame(room); break;
+      case 'pos': if (g) { me.x = +m.x || 0; me.y = +m.y || 0; me.z = +m.z || 0; me.ry = +m.ry || 0; me.an = m.an | 0; } break;
+      case 'seat': if (g) { const s = m.s; if (s && !L.stations[s]) return; if (s && [...room.players.values()].some(p => p !== me && p.seat === s)) return c.send({ t: 'toast', msg: 'في حدا قاعد هون!' }); me.seat = s || null; } break;
+      case 'ctl': if (g) control(g, me, m.k, m.v); break;
+      case 'pick': if (g) pick(room, me, m.id); break;
+      case 'drop': if (g) drop(g, me, m); break;
+      case 'door': if (g && g.doors[m.id] !== undefined) { g.doors[m.id] = !g.doors[m.id]; } break;
+      case 'use': if (g) useFixture(room, me, m.f); break;
+      case 'repair': if (g) repair(room, me, m.fid, Math.min(0.5, +m.dt || 0)); break;
+      case 'push': if (g) { const tg = room.players.get(m.to); if (tg && tg.conn) tg.conn.send({ t: 'pushed', from: me.name, dx: +m.dx || 0, dz: +m.dz || 0 }); broadcast(room, { t: 'sfx', k: 'honk' }); } break;
+      case 'emote': if (g) broadcast(room, { t: 'emote', pid: me.pid, e: m.e | 0 }); break;
+    }
+  };
+  c.onclose = () => {
+    if (!me || !room) return;
+    me.connected = false; me.conn = null; me.seat = null;
+    const held = room.game && room.game.items.find(i => i.holder === me.pid);
+    if (held) { held.holder = null; held.x = me.x; held.y = 0.2; held.z = me.z; }
+    if (room.state === 'lobby') { room.players.delete(me.pid); if (room.host === me.pid) room.host = room.players.keys().next().value || null; }
+    if (room.players.size === 0 || [...room.players.values()].every(p => !p.connected)) {
+      const r = room; setTimeout(() => { if ([...r.players.values()].every(p => !p.connected)) { clearInterval(r.timer); rooms.delete(r.code); } }, 120000);
+    }
+    broadcastLobby(room);
+  };
+}
+
+function broadcast(room, obj) { const s = JSON.stringify(obj); for (const p of room.players.values()) if (p.conn) p.conn.sendRaw(s); }
+function toast(room, msg, kind) { broadcast(room, { t: 'toast', msg, kind }); }
+function broadcastLobby(room) {
+  broadcast(room, { t: 'lobby', state: room.state, host: room.host, code: room.code, players: [...room.players.values()].map(p => ({ pid: p.pid, name: p.name, color: p.color, hat: p.hat, ready: p.ready, on: p.connected, roles: p.roles })) });
+}
+
+// ---------------- اللعبة ----------------
+const STAGES = [
+  null,
+  { name: 'إصلاح السفينة والإقلاع', goal: 'رجّعوا الكهربا من القاطع بغرفة الكهربا، اطفوا الحريق بالمختبر (الطفاية بالمخزن)، الملاح يقفل الهدف والطيار يطير', dist: 350, ast: 0 },
+  { name: 'كوكب مهجور', goal: 'انزلوا ببطء قرب الكوكب (سرعة أقل من 8)، وبعدين انقلوا 3 خلايا وقود من منطقة الخروج لخزان الوقود', dist: 800, ast: 8, planet: true },
+  { name: 'حقل الكويكبات', goal: 'اعبروا حقل الكويكبات ووصلوا للهدف. الملاح يشوف الكويكبات على الرادار والطيار يتفاداها', dist: 1100, ast: 45 },
+  { name: 'العاصفة الفضائية', goal: 'انجوا من العاصفة: أعطال كهربا عشوائية وانحراف. وصلوا للهدف', dist: 1000, ast: 20, storm: true },
+  { name: 'المحرك والملاحة', goal: 'صلّحوا المحرك الرئيسي ونظام الملاحة، وبعدين وصلوا للهدف', dist: 900, ast: 30 },
+  { name: 'محطة الإنقاذ', goal: 'اقتربوا من محطة الإنقاذ وارسوا بسرعة أقل من 6', dist: 1100, ast: 25, station: true },
+];
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+function pickRand(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+function startGame(room) {
+  const ps = [...room.players.values()].filter(p => p.connected);
+  const n = ps.length;
+  const plan = n <= 1 ? [['PILOT', 'NAV', 'ENGINEER', 'POWER']] : n === 2 ? [['PILOT', 'NAV'], ['ENGINEER', 'POWER']] : n === 3 ? [['PILOT'], ['NAV', 'POWER'], ['ENGINEER']] : [['PILOT'], ['NAV'], ['ENGINEER'], ['POWER']];
+  ps.forEach((p, i) => { p.roles = plan[i] || []; p.seat = null; const s = L.spawns[i % 4]; p.x = s.x; p.y = 0; p.z = s.z; });
+  room.state = 'play';
+  const g = room.game = {
+    stage: 1, t: 0, uid: 1,
+    ship: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, speed: 0, throttle: 0, yawIn: 0, pitchIn: 0, coolant: 0.4, heat: 25, fuel: 80, hull: 100, oxy: 100, cap: 8, alloc: { eng: 2, life: 2, shield: 2, radar: 2 }, breaker: true, engineOk: true, navOk: true, radarOk: true, locked: false, drift: 0 },
+    doors: L.doors.map(() => true), items: [], faults: [], asteroids: [], dead: [], target: null, fuelIn: 0, landed: false, stormT: 5, msgT: 0, fails: 0,
+  };
+  g.items = L.itemSpawns.map(s => ({ id: g.uid++, type: s.type, x: s.x, y: 0.15, z: s.z, holder: null }));
+  setupStage(room, 1, true);
+  broadcastLobby(room);
+  ps.forEach(p => p.conn && p.conn.send({ t: 'start', g: initPacket(room), roles: p.roles }));
+  clearInterval(room.timer);
+  let last = Date.now();
+  room.timer = setInterval(() => { const now = Date.now(); const dt = Math.min(0.1, (now - last) / 1000); last = now; tick(room, dt); }, 50);
+}
+
+function addFault(g, type, pt) {
+  if (type === 'breaker') { if (!g.ship.breaker) return; g.ship.breaker = false; }
+  if (type === 'engine') g.ship.engineOk = false;
+  if (type === 'nav') g.ship.navOk = false;
+  if (type === 'radar') g.ship.radarOk = false;
+  if (['breaker', 'engine', 'nav', 'radar'].includes(type) && g.faults.some(f => f.type === type)) return;
+  let p = pt;
+  if (!p) {
+    if (type === 'fire') { const free = L.firePts.filter(q => !g.faults.some(f => f.type === 'fire' && f.x === q.x && f.z === q.z)); if (!free.length) return; p = pickRand(free); }
+    else if (type === 'leak') { const free = L.leakPts.filter(q => !g.faults.some(f => f.type === 'leak' && f.x === q.x && f.z === q.z)); if (!free.length) return; p = pickRand(free); }
+    else if (type === 'breaker') p = L.fixtures.lever;
+    else if (type === 'radar') p = L.fixtures.radar;
+    else if (type === 'engine') p = L.fixtures.core;
+    else if (type === 'nav') p = L.stations.NAV;
+  }
+  g.faults.push({ id: g.uid++, type, x: p.x, z: p.z, hp: type === 'fire' ? 40 : 100, room: p.room || '' });
+}
+
+function setupStage(room, n, fresh) {
+  const g = room.game, st = STAGES[n], s = g.ship;
+  g.stage = n; g.landed = false; g.fuelIn = 0; s.locked = false; g.dead = [];
+  if (!fresh) { g.faults = []; s.breaker = true; s.engineOk = s.navOk = s.radarOk = true; }
+  s.speed = 0; s.throttle = 0; s.yawIn = s.pitchIn = 0;
+  s.hull = Math.max(s.hull, 70); s.oxy = Math.max(s.oxy, 80); s.heat = 30;
+  // الهدف أمام السفينة مع انحراف
+  const yaw = s.yaw + rand(-0.6, 0.6), pitch = rand(-0.25, 0.25);
+  const fx = -Math.sin(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = -Math.cos(yaw) * Math.cos(pitch);
+  g.target = { x: s.x + fx * st.dist, y: s.y + fy * st.dist, z: s.z + fz * st.dist, kind: st.planet ? 'planet' : st.station ? 'station' : 'beacon' };
+  g.asteroids = [];
+  for (let i = 0; i < st.ast; i++) {
+    const t = rand(0.15, 0.92);
+    g.asteroids.push({ id: i, x: s.x + fx * st.dist * t + rand(-55, 55), y: s.y + fy * st.dist * t + rand(-30, 30), z: s.z + fz * st.dist * t + rand(-55, 55), r: rand(4, 13) });
+  }
+  if (n === 1) { addFault(g, 'breaker'); addFault(g, 'fire', L.firePts[0]); }
+  if (n === 2) { s.fuel = Math.min(s.fuel, 35); }
+  if (n === 5) { addFault(g, 'engine'); addFault(g, 'nav'); s.heat = 80; addFault(g, 'fire', L.firePts[1]); }
+  if (n === 2) g.items = g.items.filter(i => i.type !== 'fuel');
+  broadcast(room, { t: 'stage', n, name: st.name, goal: st.goal, asteroids: g.asteroids, target: g.target });
+}
+
+function initPacket(room) {
+  const g = room.game, st = STAGES[g.stage];
+  return { stage: g.stage, name: st.name, goal: st.goal, asteroids: g.asteroids, target: g.target };
+}
+
+function eff(g, sys) { const s = g.ship; if (!s.breaker) return 0; return s.alloc[sys] / 2; }
+
+function control(g, me, k, v) {
+  const s = g.ship; v = +v; if (!isFinite(v)) return;
+  const clamp = (a, b) => Math.max(a, Math.min(b, v));
+  if (k === 'yaw') s.yawIn = clamp(-1, 1);
+  else if (k === 'pitch') s.pitchIn = clamp(-1, 1);
+  else if (k === 'throttle') s.throttle = clamp(0, 1);
+  else if (k === 'coolant') s.coolant = clamp(0, 1);
+  else if (k === 'lock') { if (s.radarOk && eff(g, 'radar') > 0) s.locked = true; }
+  else if (k.startsWith('alloc_')) {
+    const sys = k.slice(6); if (!(sys in s.alloc)) return;
+    s.alloc[sys] = Math.round(clamp(0, 4));
+  }
+}
+
+function pick(room, me, id) {
+  const g = room.game;
+  if (g.items.some(i => i.holder === me.pid)) return;
+  const it = g.items.find(i => i.id === id && !i.holder);
+  if (!it || Math.hypot(it.x - me.x, it.z - me.z) > 2.6) return;
+  it.holder = me.pid;
+}
+function drop(g, me, m) {
+  const it = g.items.find(i => i.holder === me.pid); if (!it) return;
+  it.holder = null; it.x = +m.x || me.x; it.y = Math.max(0.15, +m.y || 0.15); it.z = +m.z || me.z;
+}
+function useFixture(room, me, f) {
+  const g = room.game, s = g.ship;
+  if (f === 'lever') {
+    const fx = L.fixtures.lever; if (Math.hypot(fx.x - me.x, fx.z - me.z) > 2.5) return;
+    if (s.breaker) { s.breaker = false; toast(room, me.name + ' طفّى الكهربا!', 'warn'); return; }
+    const tot = s.alloc.eng + s.alloc.life + s.alloc.shield + s.alloc.radar;
+    if (tot > s.cap) { toast(room, 'القاطع رجع فصل! الحمل ' + tot + ' أكبر من القدرة ' + s.cap + '. مسؤول الطاقة لازم يخفف', 'bad'); return; }
+    s.breaker = true; g.faults = g.faults.filter(x => x.type !== 'breaker'); toast(room, 'رجعت الكهربا', 'good');
+  }
+  if (f === 'tank') {
+    const fx = L.fixtures.tank; if (Math.hypot(fx.x - me.x, fx.z - me.z) > 2.6) return;
+    const it = g.items.find(i => i.holder === me.pid && i.type === 'fuel'); if (!it) return;
+    g.items = g.items.filter(i => i !== it); s.fuel = Math.min(100, s.fuel + 25); g.fuelIn++;
+    toast(room, 'خلية وقود بالخزان (' + g.fuelIn + '/3)', 'good');
+  }
+}
+function repair(room, me, fid, dt) {
+  const g = room.game;
+  const f = g.faults.find(x => x.id === fid); if (!f) return;
+  const it = g.items.find(i => i.holder === me.pid);
+  const need = L.FAULT[f.type].tool;
+  if (!need || !it || it.type !== need) return;
+  if (Math.hypot(f.x - me.x, f.z - me.z) > 2.8) return;
+  f.hp -= dt * (f.type === 'fire' ? 60 : 30);
+  if (f.hp <= 0) {
+    g.faults = g.faults.filter(x => x !== f);
+    const s = g.ship;
+    if (f.type === 'engine') s.engineOk = true;
+    if (f.type === 'nav') s.navOk = true;
+    if (f.type === 'radar') s.radarOk = true;
+    if (f.type === 'nav') g.items = g.items.filter(i => i !== it); // الفيوز ينستهلك
+    toast(room, me.name + ' صلّح: ' + L.FAULT[f.type].name + '', 'good');
+  }
+}
+
+function impact(room, power) {
+  const g = room.game, s = g.ship;
+  const dmg = power * 0.7 * (1.6 - 0.6 * Math.min(1.5, eff(g, 'shield')));
+  s.hull -= dmg; s.speed *= 0.35;
+  broadcast(room, { t: 'impact', p: Math.min(1, power / 15) });
+  // سلسلة الكوارث
+  const roll = Math.random();
+  if (roll < 0.35) addFault(g, 'leak');
+  else if (roll < 0.6) addFault(g, 'fire');
+  else if (roll < 0.75) addFault(g, 'breaker');
+  else if (roll < 0.87) addFault(g, 'radar');
+  else addFault(g, 'nav');
+  if (power > 10 && Math.random() < 0.5) addFault(g, 'fire');
+  toast(room, 'اصطدام! الهيكل ' + Math.max(0, Math.round(s.hull)) + '%', 'bad');
+}
+
+function tick(room, dt) {
+  const g = room.game; if (!g) return;
+  const s = g.ship, st = STAGES[g.stage];
+  g.t += dt;
+  // سحب القدرة: الحرائق بغرفة الكهربا تقلل القدرة
+  const powerFire = g.faults.some(f => f.type === 'fire' && f.room === 'power');
+  s.cap = powerFire ? 6 : 8;
+  const tot = s.alloc.eng + s.alloc.life + s.alloc.shield + s.alloc.radar;
+  if (s.breaker && tot > s.cap) { addFault(g, 'breaker'); toast(room, 'حمل زائد! فصل القاطع (' + tot + '/' + s.cap + ')', 'bad'); }
+  // المحرك
+  const engE = eff(g, 'eng') * (s.engineOk ? 1 : 0.15) * (s.fuel > 0 ? 1 : 0);
+  const thrust = s.throttle * engE;
+  s.speed += (thrust * 9 - s.speed * 0.18) * dt;
+  if (s.speed < 0.01) s.speed = 0;
+  s.fuel = Math.max(0, s.fuel - thrust * 0.32 * dt);
+  const cool = s.coolant * Math.min(1, eff(g, 'eng') + 0.3);
+  s.heat += (s.throttle * eff(g, 'eng') * 9 - cool * 7 - 0.6) * dt;
+  s.heat = Math.max(20, Math.min(130, s.heat));
+  if (s.heat > 100) {
+    if (s.engineOk && Math.random() < dt * 0.1) { addFault(g, 'engine'); toast(room, 'المحرك احترق من الحرارة!', 'bad'); }
+    if (Math.random() < dt * 0.15) addFault(g, 'fire', L.firePts[1]);
+  }
+  // التوجيه
+  const navF = s.navOk ? 1 : 0.35;
+  let yi = s.yawIn, pi = s.pitchIn;
+  if (!s.navOk) { yi += Math.sin(g.t * 1.7) * 0.5; }
+  if (st.storm) { s.drift = Math.sin(g.t * 0.5) * 0.35 + Math.sin(g.t * 1.9) * 0.2; yi += s.drift; }
+  s.yaw += yi * 0.55 * navF * dt;
+  s.pitch = Math.max(-0.9, Math.min(0.9, s.pitch + pi * 0.4 * navF * dt));
+  const fx = -Math.sin(s.yaw) * Math.cos(s.pitch), fy = Math.sin(s.pitch), fz = -Math.cos(s.yaw) * Math.cos(s.pitch);
+  s.x += fx * s.speed * dt; s.y += fy * s.speed * dt; s.z += fz * s.speed * dt;
+  // الأكسجين
+  const leaks = g.faults.filter(f => f.type === 'leak').length, fires = g.faults.filter(f => f.type === 'fire');
+  s.oxy += (Math.min(1.5, eff(g, 'life')) * 0.5 - 0.12 - leaks * 0.35 - fires.length * 0.15) * dt * (g.stage === 1 ? 0.6 : 1);
+  s.oxy = Math.max(0, Math.min(100, s.oxy));
+  // الحرائق تكبر وتنتشر وتضر الهيكل
+  for (const f of fires) {
+    f.hp = Math.min(100, f.hp + (g.stage <= 2 ? 0.8 : 1.6) * dt);
+    s.hull -= 0.05 * dt * (f.hp / 50);
+    if (f.hp > 90 && g.stage > 2 && Math.random() < dt * 0.02) addFault(g, 'fire');
+    if (f.room === 'power' && Math.random() < dt * 0.02) addFault(g, 'breaker');
+  }
+  // العاصفة
+  if (st.storm) {
+    g.stormT -= dt;
+    if (g.stormT <= 0) { g.stormT = rand(13, 20); const r = Math.random(); addFault(g, r < 0.4 ? 'breaker' : r < 0.7 ? 'radar' : r < 0.85 ? 'fire' : 'leak'); toast(room, 'صاعقة فضائية!', 'bad'); broadcast(room, { t: 'impact', p: 0.3 }); }
+  }
+  // الكويكبات
+  for (const a of g.asteroids) {
+    if (g.dead.includes(a.id)) continue;
+    const d = Math.hypot(a.x - s.x, a.y - s.y, a.z - s.z);
+    if (d < a.r + 9) { g.dead.push(a.id); impact(room, 4 + a.r * 0.6 + s.speed * 0.15); }
+  }
+  // الهدف
+  const td = Math.hypot(g.target.x - s.x, g.target.y - s.y, g.target.z - s.z);
+  const blocking = g.faults.length > 0 && (g.stage === 1 || g.stage === 5);
+  if (g.stage === 2) {
+    if (!g.landed && td < 70 && s.speed < 8) {
+      g.landed = true;
+      L.fuelSpawns.slice(0, 4).forEach(p => g.items.push({ id: g.uid++, type: 'fuel', x: p.x, y: 0.2, z: p.z, holder: null }));
+      toast(room, 'الدرون جاب خلايا وقود لمنطقة الخروج! انقلوهم لخزان الوقود بغرفة المحركات', 'good');
+    }
+    if (g.landed && g.fuelIn >= 3) nextStage(room);
+  } else if (td < (st.station ? 60 : 50)) {
+    if (st.station && s.speed > 6) { if (g.msgT <= 0) { toast(room, 'بطّئوا! سرعة الرسو لازم تكون أقل من 6', 'warn'); g.msgT = 3; } }
+    else if (blocking) { if (g.msgT <= 0) { toast(room, 'لسا في أعطال! صلّحوها لتكملوا', 'warn'); g.msgT = 3; } }
+    else nextStage(room);
+  }
+  g.msgT -= dt;
+  // الفشل
+  if (s.hull <= 0 || s.oxy <= 0) return fail(room, s.hull <= 0 ? 'السفينة تفككت!' : 'خلص الأكسجين!');
+  // إرسال الحالة
+  g.sendAcc = (g.sendAcc || 0) + dt;
+  if (g.sendAcc >= 0.066) { g.sendAcc = 0; broadcast(room, snapshot(room, td)); }
+}
+
+function nextStage(room) {
+  const g = room.game;
+  if (g.stage >= 6) { broadcast(room, { t: 'win' }); room.state = 'lobby'; clearInterval(room.timer); room.game = null; for (const p of room.players.values()) p.ready = false; broadcastLobby(room); return; }
+  toast(room, 'نجحتو بالمرحلة ' + g.stage + '!', 'good');
+  g.ship.hull = Math.min(100, g.ship.hull + 15);
+  setupStage(room, g.stage + 1, true);
+}
+function fail(room, why) {
+  const g = room.game, s = g.ship;
+  g.fails++;
+  const back = Math.max(1, g.stage - 1);
+  broadcast(room, { t: 'fail', why, back });
+  s.hull = 80; s.oxy = 90; s.fuel = Math.max(30, s.fuel * 0.5);
+  for (const it of g.items) if (it.type === 'fuel') it.dead = true;
+  g.items = g.items.filter(i => !i.dead);
+  setupStage(room, back, false);
+  if (back === 1) { addFault(g, 'breaker'); }
+}
+
+function r1(v) { return Math.round(v * 100) / 100; }
+function snapshot(room, td) {
+  const g = room.game, s = g.ship;
+  return {
+    t: 's',
+    ship: { x: r1(s.x), y: r1(s.y), z: r1(s.z), yaw: r1(s.yaw * 100) / 100, pitch: s.pitch, speed: r1(s.speed), throttle: s.throttle, yawIn: s.yawIn, pitchIn: s.pitchIn, coolant: s.coolant, heat: r1(s.heat), fuel: r1(s.fuel), hull: r1(s.hull), oxy: r1(s.oxy), cap: s.cap, alloc: s.alloc, breaker: s.breaker, engineOk: s.engineOk, navOk: s.navOk, radarOk: s.radarOk && s.breaker && s.alloc.radar > 0, locked: s.locked, td: Math.round(td) },
+    pl: [...room.players.values()].map(p => [p.pid, r1(p.x), r1(p.y), r1(p.z), r1(p.ry), p.an, p.seat, p.connected ? 1 : 0, p.name, p.color, p.hat]),
+    it: g.items.map(i => [i.id, i.type, r1(i.x), r1(i.y), r1(i.z), i.holder]),
+    f: g.faults.map(f => [f.id, f.type, f.x, f.z, Math.round(f.hp)]),
+    d: g.doors, dead: g.dead, fuelIn: g.fuelIn, landed: g.landed, stage: g.stage,
+  };
+}
+
+
+return { onConnection };
+}
+if (typeof module !== 'undefined') module.exports = makeCore; else root.makeCore = makeCore;
+})(this);
+
+</script>
+<script>
+// بناء السفينة: الجدران والديكور والتصادمات
+const World = (() => {
+  const L = LAYOUT, H = L.H, T = 0.3;
+  const statics = []; // {mesh, mat, col, emis}
+  const solids = [];  // AABB: {x0,x1,y0,y1,z0,z1}
+  const glows = [];   // أضواء وامضة
+  function add(mesh, x, y, z, sx, sy, sz, col, emis, ry = 0, rx = 0, rz = 0, solid = false) {
+    const mat = M4.trs(new Float32Array(16), x, y, z, rx, ry, rz, sx, sy, sz);
+    const o = { mesh, mat, col: new Float32Array(col), emis: emis ? new Float32Array(emis) : null };
+    statics.push(o);
+    if (solid) solids.push({ x0: x - sx / 2, x1: x + sx / 2, y0: y - sy / 2, y1: y + sy / 2, z0: z - sz / 2, z1: z + sz / 2 });
+    return o;
+  }
+  const WALL = [0.42, 0.45, 0.52], WALL2 = [0.3, 0.33, 0.4], TRIM = [0.75, 0.55, 0.2], METAL = [0.55, 0.58, 0.62], DARK = [0.12, 0.13, 0.16];
+
+  // جدار على محور مع فتحات
+  function wall(axis, fixed, a0, a1, gaps, col = WALL) {
+    const segs = []; let s = a0;
+    for (const g of gaps.sort((p, q) => p[0] - q[0])) { if (g[0] > s) segs.push([s, g[0]]); s = Math.max(s, g[1]); }
+    if (s < a1) segs.push([s, a1]);
+    for (const [p, q] of segs) {
+      const c = (p + q) / 2, len = q - p;
+      if (axis === 'x') { add('box', c, H / 2, fixed, len, H, T, col, null, 0, 0, 0, true); add('box', c, 0.12, fixed, len, 0.24, T + 0.06, DARK); add('box', c, 1.3, fixed, len, 0.08, T + 0.04, TRIM); }
+      else { add('box', fixed, H / 2, c, T, H, len, col, null, 0, 0, 0, true); add('box', fixed, 0.12, c, T + 0.06, 0.24, len, DARK); add('box', fixed, 1.3, c, T + 0.04, 0.08, len, TRIM); }
+    }
+    // فوق الفتحات (عتبة الباب)
+    for (const g of gaps) {
+      const c = (g[0] + g[1]) / 2, len = g[1] - g[0];
+      if (len > 3.5) continue;
+      if (axis === 'x') add('box', c, H - 0.35, fixed, len, 0.7, T, WALL2, null, 0, 0, 0, true);
+      else add('box', fixed, H - 0.35, c, T, 0.7, len, WALL2, null, 0, 0, 0, true);
+    }
+  }
+  const DW = L.DOOR_W / 2;
+  const doorGap = (d, axis) => (d.axis === axis ? [d.axis === 'x' ? d.x - DW : d.z - DW, d.axis === 'x' ? d.x + DW : d.z + DW] : null);
+
+  function build() {
+    // الأرضيات والأسقف
+    for (const r of L.rooms) {
+      const w = r.x1 - r.x0, d = r.z1 - r.z0, cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
+      add('box', cx, -0.1, cz, w, 0.2, d, r.floor);
+      // بلاط
+      for (let x = r.x0 + 1; x < r.x1; x += 2) add('box', x, 0.005, cz, 0.05, 0.01, d - 0.2, r.floor.map(v => v * 0.6));
+      for (let z = r.z0 + 1; z < r.z1; z += 2) add('box', cx, 0.005, z, w - 0.2, 0.01, 0.05, r.floor.map(v => v * 0.6));
+      add('box', cx, H + 0.1, cz, w, 0.2, d, [0.2, 0.21, 0.25]);
+      // إنارة السقف
+      for (let x = r.x0 + 2; x <= r.x1 - 1.5; x += Math.max(3, w / 2)) for (let z = r.z0 + 2; z <= r.z1 - 1.5; z += 4)
+        add('box', x, H - 0.03, z, 1.4, 0.06, 0.4, [1, 1, 1], (r.light || [0.8, 0.85, 1]).map(v => v * 0.9));
+    }
+    // جدران الممر
+    const sideDoors = s => L.doors.filter(d => d.axis === 'z' && d.x === s).map(d => [d.z - DW, d.z + DW]);
+    wall('z', -2, -18, 20, sideDoors(-2));
+    wall('z', 2, -18, 20, sideDoors(2));
+    // الغرف الجانبية
+    for (const r of L.rooms.filter(r => ['nav', 'power', 'lab', 'store', 'crew', 'lock'].includes(r.id))) {
+      const outer = r.x0 < 0 ? r.x0 : r.x1;
+      wall('z', outer, r.z0, r.z1, r.id === 'lock' ? [[8, 10]] : []);
+      wall('x', r.z0, Math.min(r.x0, r.x1), Math.max(r.x0, r.x1), []);
+      wall('x', r.z1, Math.min(r.x0, r.x1), Math.max(r.x0, r.x1), []);
+    }
+    // غرفة القيادة
+    wall('x', -18, -7, 7, [[-DW, DW]]);
+    wall('z', -7, -28, -18, []); wall('z', 7, -28, -18, []);
+    // النافذة الأمامية
+    add('box', 0, 0.5, -28, 14, 1, T, WALL, null, 0, 0, 0, true);
+    add('box', 0, H - 0.2, -28, 14, 0.4, T, WALL2, null, 0, 0, 0, true);
+    for (const x of [-7, -3.5, 0, 3.5, 7]) add('box', x, H / 2, -28, 0.2, H, 0.25, METAL);
+    add('box', 0, 1.05, -28, 14, 0.12, 0.35, TRIM);
+    // المحركات
+    wall('x', 20, -8, 8, [[-DW, DW]]);
+    wall('z', -8, 20, 31, []); wall('z', 8, 20, 31, []); wall('x', 31, -8, 8, []);
+    // سد الفجوات بين الممر والغرف
+    add('box', -4.5, H / 2, -18, 5, H, T, WALL, null, 0, 0, 0, true); // داخل جدار القيادة مسبقاً
+    statics.pop(); solids.pop();
+    // باب الفضاء (مغلق - ديكور)
+    add('box', 10, 1.5, 9, 0.4, 3, 2, [0.6, 0.25, 0.15], [0.15, 0.04, 0]);
+    add('box', 9.75, 2.9, 9, 0.1, 0.2, 2, [1, 0.3, 0.1], [1, 0.25, 0.05]);
+    for (const z of [8.3, 9.7]) add('box', 9.75, 1.5, z, 0.08, 2.4, 0.08, [1, 0.8, 0.1], [0.4, 0.3, 0]);
+
+    // ===== الديكور =====
+    // أنابيب الممر
+    for (const s of [-1.75, 1.75]) { add('cyl', s, 3.0, 1, 0.18, 38, 0.18, METAL, null, 0, Math.PI / 2); add('cyl', s, 2.75, 1, 0.1, 38, 0.1, [0.7, 0.3, 0.2], null, 0, Math.PI / 2); }
+    // شاشات على الجدران
+    for (const z of [-15, -5, 5, 15]) { add('box', -1.83, 2.1, z, 0.05, 0.6, 1, DARK, [0.02, 0.15, 0.25]); add('box', 1.83, 2.1, z + 2, 0.05, 0.6, 1, DARK, [0.2, 0.08, 0.02]); }
+    // القيادة: كراسي ولوحات
+    add('box', 0, 0.5, -27.2, 10, 1, 0.8, WALL2, null, 0, 0, 0, true);
+    add('box', 0, 1.02, -27.2, 10, 0.04, 0.75, DARK, [0.03, 0.12, 0.2]);
+    for (const x of [-4, 4]) { add('box', x, 0.9, -24, 1.4, 1.1, 0.6, WALL2, null, 0, 0, 0, true); add('box', x, 1.55, -24.25, 1.2, 0.5, 0.06, DARK, [0.1, 0.3, 0.15], 0, -0.4); }
+    add('box', 0, 2.95, -20, 4, 0.5, 0.2, DARK, [0.05, 0.2, 0.35]);
+    // غرفة الملاحة: طاولة خرائط مجسمة
+    add('cyl', -5.5, 0.5, -11.5, 2.4, 1, 2.4, WALL2, null, 0, 0, 0, false); solids.push({ x0: -6.7, x1: -4.3, y0: 0, y1: 1, z0: -12.7, z1: -10.3 });
+    add('cyl', -5.5, 1.03, -11.5, 2.2, 0.06, 2.2, DARK, [0.05, 0.4, 0.35]);
+    glows.push({ kind: 'holo', x: -5.5, y: 1.7, z: -11.5 });
+    add('box', -6, 1.1, -15.4, 1.6, 2.2, 0.6, METAL, null, 0, 0, 0, true); // وحدة الرادار
+    add('box', -6, 1.6, -15.08, 1.2, 0.8, 0.04, DARK, [0, 0.3, 0.2]);
+    // الكهرباء: خزانات
+    for (const z of [-5, -3.6]) { add('box', -9.4, 1.3, z - 0.4, 0.9, 2.6, 1.1, [0.35, 0.33, 0.25], null, 0, 0, 0, true); add('box', -8.93, 2, z - 0.4, 0.04, 0.3, 0.8, DARK, [0.5, 0.35, 0]); }
+    add('cyl', -4.5, 1.2, -4.5, 1.2, 2.4, 1.2, [0.3, 0.3, 0.35], null, 0, 0, 0, false); solids.push({ x0: -5.1, x1: -3.9, y0: 0, y1: 2.4, z0: -5.1, z1: -3.9 });
+    glows.push({ kind: 'coil', x: -4.5, y: 1.2, z: -4.5 });
+    add('box', -9.8, 1.5, 0.6, 0.2, 1.2, 0.9, [0.25, 0.25, 0.28]); // قاعدة القاطع
+    // المختبر
+    for (const z of [6, 10]) { add('box', -6, 0.5, z, 3, 1, 1.2, [0.8, 0.82, 0.85], null, 0, 0, 0, true); for (let k = 0; k < 4; k++) add('cyl', -7.1 + k * 0.7, 1.25, z, 0.25, 0.5, 0.25, [0.4, 1, 0.5], [0.1, 0.5, 0.15]); }
+    add('cyl', -9.2, 1.2, 4.8, 1, 2.4, 1, [0.5, 0.8, 1], [0.05, 0.2, 0.35], 0, 0, 0, true);
+    // المخزن: رفوف وصناديق
+    for (const z of [-15.3, -8.7]) { add('box', 6.5, 0.05, z, 6, 0.1, 0.9, METAL); add('box', 6.5, 1.2, z + (z < -12 ? -0.4 : 0.4), 6, 2.4, 0.1, METAL, null, 0, 0, 0, true); add('box', 6.5, 1.6, z, 6, 0.06, 0.8, METAL); }
+    for (const [x, z, s] of [[9, -12, 1], [9.2, -10.7, 0.8], [8.9, -12, 0]]) if (s) add('box', x, s / 2, z, s, s, s, [0.55, 0.4, 0.22], null, 0.3, 0, 0, true);
+    add('box', 9, 1.4, -12, 0.7, 0.7, 0.7, [0.6, 0.45, 0.25], null, 0.8);
+    // غرف الطاقم: أسرّة
+    for (const z of [-4.5, -1, 2.5]) { add('box', 8.6, 0.35, z, 2.2, 0.7, 1.2, [0.3, 0.3, 0.4], null, 0, 0, 0, true); add('box', 8.6, 0.75, z, 2.1, 0.12, 1.1, [0.85, 0.85, 0.95]); add('box', 9.3, 0.88, z, 0.5, 0.15, 0.8, [1, 1, 1]); add('box', 8.6, 2.1, z, 2.2, 0.1, 1.2, [0.3, 0.3, 0.4]); }
+    // منطقة الخروج: خزائن البدلات
+    for (const z of [6.6, 11.4]) add('box', 4.5, 1.2, z, 1.6, 2.4, 0.6, [0.9, 0.9, 0.9], null, 0, 0, 0, true);
+    // المحركات: المحرك الرئيسي
+    add('cyl', 0, 1.7, 27, 3, 3.4, 3, [0.3, 0.3, 0.33], null, 0, 0, 0, false); solids.push({ x0: -1.5, x1: 1.5, y0: 0, y1: 3.4, z0: 25.5, z1: 28.5 });
+    for (const y of [0.6, 1.7, 2.8]) add('cyl', 0, y, 27, 3.3, 0.18, 3.3, TRIM);
+    glows.push({ kind: 'core', x: 0, y: 1.7, z: 27 });
+    for (const x of [-6, 6]) add('cyl', x, 1.7, 29.5, 1.6, 3.4, 1.6, METAL, null, 0, 0, 0, true);
+    add('box', -5, 0.6, 28.5, 1.4, 1.2, 1.4, [0.3, 0.45, 0.3], null, 0, 0, 0, true); // خزان الوقود
+    add('cyl', -5, 1.35, 28.5, 0.5, 0.3, 0.5, [1, 0.8, 0.2], [0.4, 0.3, 0]);
+    // المحطات الأربع: كونسولات
+    for (const k in L.stations) {
+      const s = L.stations[k];
+      const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw);
+      const cx = s.x + fx * 0.75, cz = s.z + fz * 0.75;
+      add('box', cx, 0.55, cz, 1.5, 1.1, 0.7, [0.25, 0.27, 0.32], null, s.yaw, 0, 0, true);
+      add('box', cx - fx * 0.1, 1.2, cz - fz * 0.1, 1.4, 0.7, 0.06, DARK, [0.05, 0.25, 0.4], s.yaw, -0.5);
+      add('box', cx, 1.13, cz, 1.5, 0.05, 0.7, TRIM, null, s.yaw);
+      // صفوف أزرار مضيئة ومقابض
+      for (let b = 0; b < 6; b++) { const off = (b - 2.5) * 0.2, rx = -Math.cos(s.yaw) * off, rz = Math.sin(s.yaw) * off; add('box', cx + rx + fx * 0.15, 1.17, cz + rz + fz * 0.15, 0.1, 0.04, 0.1, [0.1, 0.1, 0.1], b % 3 === 0 ? [0.9, 0.2, 0.1] : b % 3 === 1 ? [0.1, 0.8, 0.3] : [0.9, 0.7, 0.1], s.yaw); }
+      for (const off of [-0.55, 0.55]) { const rx = -Math.cos(s.yaw) * off, rz = Math.sin(s.yaw) * off; add('cyl', cx + rx, 1.28, cz + rz, 0.05, 0.25, 0.05, METAL); add('sph', cx + rx, 1.42, cz + rz, 0.1, 0.1, 0.1, [0.8, 0.15, 0.1]); }
+      add('cyl', cx - fx * 0.36, 0.55, cz - fz * 0.36, 1.5, 1.1, 0.06, TRIM, null, s.yaw, 0, Math.PI / 2);
+      // كرسي
+      add('box', s.x - fx * 0.3, 0.45, s.z - fz * 0.3, 0.7, 0.1, 0.7, [0.6, 0.15, 0.1], null, s.yaw);
+      add('box', s.x - fx * 0.65, 0.85, s.z - fz * 0.65, 0.7, 0.8, 0.1, [0.6, 0.15, 0.1], null, s.yaw); add('sph', s.x - fx * 0.3, 0.52, s.z - fz * 0.3, 0.72, 0.14, 0.72, [0.7, 0.18, 0.12]); add('sph', s.x - fx * 0.66, 1.3, s.z - fz * 0.66, 0.5, 0.25, 0.14, [0.7, 0.18, 0.12], null, s.yaw);
+      add('cyl', s.x - fx * 0.3, 0.22, s.z - fz * 0.3, 0.12, 0.45, 0.12, METAL);
+    }
+  }
+  // أشياء مضحكة بالسفينة
+  function funny() {
+    // بطة مطاط عملاقة بالمختبر
+    add('sph', -8.6, 1.35, 11, 0.9, 0.7, 1.1, [1, 0.85, 0.1]); add('sph', -8.6, 1.95, 10.6, 0.55, 0.55, 0.55, [1, 0.85, 0.1]);
+    add('cone', -8.6, 1.9, 10.2, 0.25, 0.3, 0.25, [1, 0.45, 0.05], null, 0, -Math.PI / 2);
+    for (const sd of [-1, 1]) add('sph', -8.6 + sd * 0.18, 2.05, 10.38, 0.1, 0.1, 0.06, [0.05, 0.05, 0.05]);
+    add('cyl', -8.6, 0.5, 11, 1.2, 1, 1.2, [0.8, 0.82, 0.85], null, 0, 0, 0, true);
+    // تواليت فضائي بغرف الطاقم
+    add('cyl', 3, 0.3, 3.2, 0.6, 0.6, 0.7, [0.95, 0.95, 0.98], null, 0, 0, 0, true); add('cyl', 3, 0.62, 3.2, 0.7, 0.06, 0.8, [0.3, 0.5, 0.9]);
+    add('box', 3, 0.95, 3.6, 0.6, 0.8, 0.2, [0.95, 0.95, 0.98]); add('cyl', 3.3, 1.5, 3.6, 0.08, 0.6, 0.08, [0.6, 0.6, 0.6]); add('sph', 3.3, 1.85, 3.6, 0.2, 0.2, 0.2, [0.9, 0.2, 0.2]);
+    // نبتة بالقيادة وكاسات قهوة
+    add('cyl', 6, 0.35, -19, 0.6, 0.7, 0.6, [0.6, 0.3, 0.15], null, 0, 0, 0, true);
+    for (let k = 0; k < 6; k++) add('sph', 6 + Math.sin(k) * 0.25, 1 + k * 0.12, -19 + Math.cos(k * 2) * 0.25, 0.4, 0.25, 0.4, [0.2, 0.7 - k * 0.04, 0.25]);
+    for (const [x, z] of [[-4.3, -24.1], [3.6, -24.2], [6.7, 22.4], [-8.5, -3]]) { add('cyl', x, 1.53, z, 0.16, 0.2, 0.16, [0.95, 0.95, 0.95]); add('cyl', x, 1.62, z, 0.13, 0.01, 0.13, [0.3, 0.15, 0.05]); }
+    // ملصق قطة على الحيط بالممر
+    add('box', 1.8, 2, 10, 0.03, 0.9, 0.7, [1, 0.9, 0.6]); add('sph', 1.77, 1.95, 10, 0.03, 0.45, 0.45, [0.95, 0.55, 0.2]);
+    for (const sd of [-1, 1]) { add('cone', 1.77, 2.25, 10 + sd * 0.15, 0.03, 0.18, 0.12, [0.95, 0.55, 0.2]); add('sph', 1.76, 2.0, 10 + sd * 0.09, 0.02, 0.07, 0.07, [0, 0, 0]); }
+    // كرة شاطئ بالمخزن
+    add('sph', 8.8, 0.4, -9.8, 0.8, 0.8, 0.8, [1, 0.3, 0.3]); add('sph', 8.8, 0.4, -9.8, 0.81, 0.3, 0.81, [1, 1, 1]);
+  }
+  build(); funny();
+  // أضواء الغرف (نقطية)
+  const roomLights = L.rooms.filter(r => r.light).slice(0, 7).map(r => ({ x: (r.x0 + r.x1) / 2, y: H - 0.6, z: (r.z0 + r.z1) / 2, c: r.light }));
+  return { statics, solids, glows, roomLights };
+})();
+
+</script>
+<script>
+// SPACE DISASTER - منطق المتصفح
+(() => {
+  const L = LAYOUT, $ = id => document.getElementById(id);
+  for (const e of document.querySelectorAll('svg-i')) e.outerHTML = ic(e.getAttribute('n'));
+  const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+  if (!isTouch) document.body.classList.add('desk');
+  const COLORS = ['#ff7a1a', '#2fd4ff', '#b6ff3b', '#ff4fd8', '#ffe14d', '#ffffff'];
+  const HATS = [0, 1, 2, 3];
+  const ROLE_N = { PILOT: 'الطيار', NAV: 'الملاح', ENGINEER: 'المهندس', POWER: 'مسؤول الطاقة' };
+  const ITEM_ICON = { ext: 'ext', wrench: 'wrench', fuse: 'fuse', fuel: 'cell' };
+  const FIC = { fire: 'fire', leak: 'leak', radar: 'radar', engine: 'engine', nav: 'nav', breaker: 'breaker' };
+  const ROOM_N = Object.fromEntries(L.rooms.map(r => [r.id, r.name]));
+
+  // ---------- الملف الشخصي ----------
+  let prof = {}; try { prof = JSON.parse(localStorage.getItem('sd_prof') || '{}'); } catch (e) { }
+  prof.name = prof.name || ''; prof.color = prof.color || COLORS[Math.floor(Math.random() * 4)]; prof.hat = prof.hat | 0;
+  const saveProf = () => { try { localStorage.setItem('sd_prof', JSON.stringify(prof)); } catch (e) { } };
+  $('name').value = prof.name;
+  function renderSw() {
+    $('colors').innerHTML = COLORS.map(c => `<div data-c="${c}" style="background:${c}" class="${c === prof.color ? 'on' : ''}"></div>`).join('');
+    $('hats').innerHTML = HATS.map((h, i) => `<div data-h="${i}" class="${i === prof.hat ? 'on' : ''}">${ic('hat' + i)}</div>`).join('');
+  }
+  renderSw();
+  $('colors').onclick = e => { const c = e.target.dataset.c; if (c) { prof.color = c; renderSw(); } };
+  $('hats').onclick = e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h !== undefined) { prof.hat = +h; renderSw(); } };
+
+  let session = null; try { session = JSON.parse(localStorage.getItem('sd_sess') || 'null'); } catch (e) { }
+  if (session && session.code) { $('btnResume').innerHTML = ic('retry') + ' الرجوع للغرفة ' + session.code; $('btnResume').classList.remove('hidden'); }
+
+  // ---------- الشبكة ----------
+  let ws = null, myPid = session ? session.pid : null, roomCode = null, hostPid = null, wantJoin = null, inGame = false, retryT = 0;
+  let localCore = null;
+  class LocalWS {
+    constructor() {
+      const self = this; this.readyState = 0;
+      if (!localCore) localCore = makeCore(L, { ips: () => [], port: '' });
+      const d = t => setTimeout(() => { if (self.readyState === 1 && self.onmessage) self.onmessage({ data: t }); });
+      this.conn = { open: true, send(o) { d(JSON.stringify(o)); }, sendRaw(t) { d(t); }, close() { if (this.onclose) this.onclose(); } };
+      setTimeout(() => { self.readyState = 1; localCore.onConnection(self.conn); if (self.onopen) self.onopen(); });
+    }
+    send(s) { const m = JSON.parse(s), c = this.conn; setTimeout(() => c.onmsg && c.onmsg(m)); }
+    close() { if (this.readyState === 3) return; this.readyState = 3; const c = this.conn; if (c.onclose) c.onclose(); if (this.onclose) setTimeout(() => this.onclose()); }
+  }
+  function connect(first) {
+    wantJoin = first;
+    ws = rtcChan ? new RTCWS(rtcChan) : isFile ? new LocalWS() : new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onopen = () => { send({ ...wantJoin, pid: myPid, name: prof.name, color: prof.color, hat: prof.hat }); };
+    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
+    ws.onclose = () => {
+      if (ws && ws.isRtc) { toast('انقطع الاتصال بالمضيف', 'warn'); roomCode = null; setTimeout(() => location.reload(), 2500); return; }
+      if (roomCode) { // إعادة الاتصال
+        toast('انقطع الاتصال... عم نرجع نتصل', 'warn');
+        clearTimeout(retryT); retryT = setTimeout(() => connect({ t: 'join', code: roomCode }), 1500);
+      }
+    };
+  }
+  function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+  let solo = false;
+  function localConnect(first) {
+    solo = true;
+    const core = makeCore(L, { ips: () => [], port: '' });
+    const fake = { open: true, send(o) { const t = JSON.stringify(o); setTimeout(() => onMsg(JSON.parse(t))); }, sendRaw(t) { setTimeout(() => onMsg(JSON.parse(t))); }, close() { } };
+    core.onConnection(fake);
+    ws = { readyState: 1, send(str) { const m = JSON.parse(str); setTimeout(() => fake.onmsg && fake.onmsg(m)); }, close() { } };
+    send({ ...first, name: prof.name, color: prof.color, hat: prof.hat });
+    setTimeout(() => { send({ t: 'ready', v: true }); setTimeout(() => send({ t: 'start' }), 50); }, 100);
+  }
+
+  // ================= ربط مباشر بين الجوالات (WebRTC) بدون خادم =================
+  let rtcChan = null, rtcPC = null;
+  const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+  // رمز قصير: بنحتفظ بس بالمعلومات الأساسية من الـ SDP وبنعيد بناءه عند الطرف التاني
+  async function pack(o) {
+    const sdp = o.s.sdp, g = r => { const m = sdp.match(r); return m ? m[1].trim() : ''; };
+    const fp = g(/a=fingerprint:sha-256 (\S+)/).split(':').map(x => parseInt(x, 16));
+    const fpB = btoa(String.fromCharCode(...fp));
+    const cands = [];
+    for (const l of sdp.split(/\r?\n/)) {
+      if (!l.startsWith('a=candidate:')) continue;
+      const f = l.slice(2).split(' ');
+      if (f[2].toLowerCase() !== 'udp' || f[1] !== '1') continue;
+      cands.push(f[4] + '_' + f[5] + '_' + f[7][0]);
+    }
+    return ['SD2', o.s.type === 'offer' ? 'o' : 'a', o.c || '', g(/a=ice-ufrag:(\S+)/), g(/a=ice-pwd:(\S+)/), fpB, cands.join(',')].join('|');
+  }
+  async function unpack(t) {
+    const f = String(t || '').replace(/\s+/g, '').split('|');
+    if (f[0] !== 'SD2' || f.length < 7) throw new Error('bad');
+    const offer = f[1] === 'o', fp = Array.from(atob(f[5]), c => c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()).join(':');
+    const cl = f[6].split(',').filter(Boolean).map((c, i) => { const [ip, port, ty] = c.split('_'); const host = ty === 'h'; return 'a=candidate:' + (i + 1) + ' 1 udp ' + ((host ? 2113937151 : 1677729535) - i) + ' ' + ip + ' ' + port + ' typ ' + (host ? 'host' : 'srflx') + (host ? '' : ' raddr 0.0.0.0 rport 0') + ' generation 0'; });
+    const sdp = ['v=0', 'o=- 1 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0', 'a=extmap-allow-mixed', 'a=msid-semantic: WMS', 'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0', ...cl, 'a=ice-ufrag:' + f[3], 'a=ice-pwd:' + f[4], 'a=ice-options:trickle', 'a=fingerprint:sha-256 ' + fp, 'a=setup:' + (offer ? 'actpass' : 'active'), 'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:262144', ''].join('\r\n');
+    return { c: f[2], s: { type: offer ? 'offer' : 'answer', sdp } };
+  }
+  function gathered(pc) {
+    return new Promise(res => {
+      if (pc.iceGatheringState === 'complete') return res();
+      const done = () => { pc.removeEventListener('icegatheringstatechange', ck); res(); };
+      const ck = () => { if (pc.iceGatheringState === 'complete') done(); };
+      pc.addEventListener('icegatheringstatechange', ck); setTimeout(done, 3500);
+    });
+  }
+  class RTCWS {
+    constructor(ch) {
+      this.isRtc = true; this.ch = ch; this.readyState = ch.readyState === 'open' ? 0 : 3;
+      setTimeout(() => { if (ch.readyState === 'open') { this.readyState = 1; if (this.onopen) this.onopen(); } else if (this.onclose) this.onclose(); });
+      ch.onmessage = e => { if (this.onmessage) this.onmessage({ data: e.data }); };
+      ch.onclose = () => { this.readyState = 3; if (this.onclose) this.onclose(); };
+    }
+    send(s) { if (this.ch.readyState === 'open') this.ch.send(s); }
+    close() { this.readyState = 3; try { this.ch.close(); } catch (e) { } }
+  }
+  const rt = { mode: null, pc: null };
+  function rtOpen(mode) {
+    rt.mode = mode; const hostM = mode === 'host';
+    $('rtTitle').textContent = hostM ? 'دعوة صاحب' : 'انضمام برمز دعوة';
+    $('rtMsg').textContent = ''; $('rtOut').value = ''; $('rtIn').value = '';
+    $('rtOutBox').classList.toggle('hidden', !hostM);
+    $('rtIn').classList.toggle('hidden', false);
+    $('rtIn').placeholder = hostM ? 'الصق هون الرد اللي رجعلك من صاحبك' : 'الصق هون رمز الدعوة اللي بعتلك المضيف';
+    $('rtGo').textContent = hostM ? 'اتصال' : 'ولّد الرد'; $('rtGo').disabled = hostM;
+    $('rtStep').textContent = hostM ? 'عم نجهّز رمز الدعوة...' : 'الصق رمز الدعوة وبعدين اضغط «ولّد الرد»، وابعت الرد للمضيف.';
+    $('rtcPanel').classList.remove('hidden');
+    if (hostM) hostInvite();
+  }
+  const rtKeep = [];
+  function rtClose(keep) { $('rtcPanel').classList.add('hidden'); if (rt.pc) { if (keep === true) rtKeep.push(rt.pc); else { try { rt.pc.close(); } catch (e) { } } } rt.pc = null; }
+  async function hostInvite() {
+    try {
+      const pc = rt.pc = new RTCPeerConnection(ICE), dc = pc.createDataChannel('g');
+      const conn = { open: true, send(o) { if (dc.readyState === 'open') dc.send(JSON.stringify(o)); }, sendRaw(t) { if (dc.readyState === 'open') dc.send(t); }, close() { try { dc.close(); } catch (e) { } } };
+      dc.onopen = () => { localCore.onConnection(conn); $('rtMsg').style.color = '#6f6'; $('rtMsg').textContent = 'تم! صاحبك دخل الغرفة'; setTimeout(() => rtClose(true), 1200); };
+      dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (conn.onmsg) conn.onmsg(m); };
+      dc.onclose = () => { conn.open = false; if (conn.onclose) conn.onclose(); };
+      pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { $('rtMsg').style.color = ''; $('rtMsg').textContent = 'فشل الاتصال. جرب دعوة جديدة، وتأكد إنكم على نفس الشبكة أو عندكم إنترنت.'; } };
+      await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
+      $('rtOut').value = await pack({ c: $('lCode').textContent, s: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+      $('rtStep').textContent = '1) انسخ الرمز وابعتو لصاحبك (واتساب مثلاً).  2) لما يرجعلك الرد الصقو بالمربع التحتاني واضغط «اتصال».';
+      $('rtGo').disabled = false;
+    } catch (e) { $('rtMsg').textContent = 'صار خطأ بتجهيز الدعوة'; console.error(e); }
+  }
+  async function rtGo() {
+    $('rtMsg').style.color = ''; $('rtMsg').textContent = '';
+    try {
+      const d = await unpack($('rtIn').value);
+      if (rt.mode === 'host') {
+        if (!d.s || d.s.type !== 'answer') throw new Error('bad');
+        await rt.pc.setRemoteDescription(d.s); $('rtStep').textContent = 'عم نوصل... استنى لحظة.'; $('rtGo').disabled = true;
+      } else {
+        if (!d.s || d.s.type !== 'offer') throw new Error('bad');
+        $('rtGo').disabled = true;
+        const pc = rt.pc = new RTCPeerConnection(ICE);
+        pc.ondatachannel = e => {
+          const ch = e.channel; let went = false;
+          const go = () => { if (went) return; went = true; rtcChan = ch; myPid = null; $('code').value = d.c; rtClose(true); start({ t: 'join', code: d.c }); };
+          ch.onopen = go; if (ch.readyState === 'open') go();
+        };
+        pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { $('rtMsg').textContent = 'فشل الاتصال. جرب من جديد.'; $('rtGo').disabled = false; } };
+        await pc.setRemoteDescription(d.s); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
+        $('rtOutBox').classList.remove('hidden');
+        $('rtOut').value = await pack({ s: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+        $('rtIn').classList.add('hidden');
+        $('rtStep').textContent = 'انسخ هالرد وابعتو للمضيف. لما يلصقو عندو رح تدخل الغرفة لحالك، خلي هالشاشة مفتوحة.';
+      }
+    } catch (e) { $('rtMsg').textContent = 'الرمز مش صحيح. تأكد إنك نسختو كامل.'; $('rtGo').disabled = false; console.error(e); }
+  }
+  $('rtGo').onclick = rtGo; $('rtClose').onclick = () => rtClose(rtKeep.includes(rt.pc));
+  $('rtCopy').onclick = () => { const o = $('rtOut'); o.select(); o.setSelectionRange(0, 1e6); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } if (!ok && navigator.clipboard) navigator.clipboard.writeText(o.value).catch(() => { }); $('rtCopy').textContent = 'اننسخ ✓'; setTimeout(() => $('rtCopy').textContent = 'نسخ الرمز', 1500); };
+  $('btnJoinRtc').onclick = () => { SFX.init(); rtOpen('guest'); };
+  $('btnInvite').onclick = () => rtOpen('host');
+  function start(join) {
+    SFX.init();
+    prof.name = $('name').value.trim() || 'رائد' + Math.floor(Math.random() * 99); saveProf();
+    if (ws) { ws.onclose = null; ws.close(); }
+    connect(join);
+  }
+  $('btnSolo').onclick = () => { rtcChan = null; SFX.init(); prof.name = $('name').value.trim() || 'رائد'; saveProf(); localConnect({ t: 'create' }); };
+  // محلي داخل الصفحة بشكل افتراضي (متل نسختنا الأولى)، وبيتحول لخادم حقيقي بس إذا لقي server.js شغّال
+  let isFile = true, probeP = Promise.resolve();
+  $('fileNote').classList.remove('hidden');
+  if (/^https?:$/.test(location.protocol)) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 5000);
+    probeP = fetch('/info', { signal: ac.signal }).then(r => r.json()).then(j => { if (j && Array.isArray(j.ips)) { isFile = false; $('fileNote').classList.add('hidden'); } }).catch(() => { }).finally(() => clearTimeout(to));
+  }
+  $('btnCreate').onclick = async () => { await probeP; rtcChan = null; myPid = null; start({ t: 'create' }); };
+  $('btnJoin').onclick = async () => { await probeP; const c = $('code').value.trim(); if (c.length !== 4) return $('menuErr').textContent = 'اكتب رمز من 4 أرقام'; if (!session || session.code !== c) myPid = null; start({ t: 'join', code: c }); };
+  $('btnResume').onclick = async () => { await probeP; myPid = session.pid; start({ t: 'join', code: session.code }); };
+  $('btnReady').onclick = () => { meReady = !meReady; send({ t: 'ready', v: meReady }); SFX.click(); };
+  $('btnStart').onclick = () => send({ t: 'start' });
+  $('btnLeave').onclick = $('btnQuit').onclick = () => { roomCode = null; try { localStorage.removeItem('sd_sess'); } catch (e) { } if (ws) { ws.onclose = null; ws.close(); } location.reload(); };
+  let meReady = false;
+
+  function show(id) { for (const s of ['menu', 'lobby']) $(s).classList.toggle('hidden', s !== id); $('hud').classList.toggle('hidden', id !== 'hud'); }
+
+  // ---------- حالة اللعبة ----------
+  let snap = null, stageInfo = null, myRoles = [], prevSpeed = 0, shipAcc = 0, snapTime = 0;
+  const others = new Map();
+  const me = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, ry: 0, ground: true, tumble: 0, phase: 0, seat: null, seatT: 0, an: 0, spray: 0 };
+  const shipD = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
+  let shake = 0, camYaw = 0, camPitch = 0;
+
+  function onMsg(m) {
+    switch (m.t) {
+      case 'err': $('menuErr').textContent = m.msg; $('lobbyErr').textContent = m.msg; if (!inGame && m.msg.includes('غرفة')) { roomCode = null; try { localStorage.removeItem('sd_sess'); } catch (e) { } } break;
+      case 'joined':
+        myPid = m.pid; roomCode = solo ? null : m.code;
+        if (!solo && !(ws && ws.isRtc)) try { localStorage.setItem('sd_sess', JSON.stringify({ code: m.code, pid: m.pid })); } catch (e) { }
+        if (isFile) $('lAddr').innerHTML = 'وضع جهاز واحد — اللعبة شغالة داخل هالصفحة';
+        else { const port = location.port || m.port; const addrs = m.ips && m.ips.length ? m.ips.map(ip => 'http://' + ip + ':' + port) : [location.origin]; $('lAddr').innerHTML = (m.ips && m.ips.length ? 'أصحابك يفتحوا من نفس الشبكة:<br>' : 'ابعت هالرابط لأصحابك:<br>') + addrs.map(a => '<b>' + a + '</b>').join('<br>'); }
+        $('lCode').textContent = m.code; $('menuErr').textContent = '';
+        $('btnInvite').classList.toggle('hidden', !(ws instanceof LocalWS) || solo);
+        if (!inGame) show('lobby');
+        break;
+      case 'lobby':
+        hostPid = m.host;
+        if (m.state === 'lobby' && inGame) { inGame = false; show('lobby'); }
+        $('lPlayers').innerHTML = m.players.map(p => `<div><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.pid === m.host ? ' ' + ic('crown', 'gold') : ''}${p.pid === myPid ? ' (أنت)' : ''}<span class="st">${!p.on ? ic('warn', 'red') + ' منقطع' : p.ready ? ic('check', 'green') + ' جاهز' : ic('wait')}</span></div>`).join('');
+        const mine = m.players.find(p => p.pid === myPid); if (mine) meReady = mine.ready;
+        $('btnReady').innerHTML = meReady ? ic('close') + ' مش جاهز' : ic('hand') + ' جاهز';
+        const isHost = m.host === myPid, allReady = m.players.every(p => p.ready || !p.on);
+        $('btnStart').classList.toggle('hidden', !isHost);
+        $('btnStart').disabled = !allReady; $('btnStart').style.opacity = allReady ? 1 : 0.4;
+        $('lHint').textContent = m.players.length < 2 ? 'بتقدر تجرب لحالك، بس اللعبة معمولة لـ 2-4 لاعبين' : isHost ? (allReady ? 'كلّه جاهز! ابدأ' : 'استنى الكل يصير جاهز') : 'استنى المضيف يبدأ';
+        break;
+      case 'start':
+        inGame = true; myRoles = m.roles || []; stageInfo = m.g; show('hud');
+        const sp = L.spawns[Math.floor(Math.random() * 4)]; Object.assign(me, { x: sp.x + Math.random() - 0.5, y: 0, z: sp.z, vx: 0, vy: 0, vz: 0, seat: null });
+        $('role').innerHTML = 'دورك: ' + (myRoles.map(r => ic(L.stations[r].icon) + ' ' + ROLE_N[r]).join(' + ') || 'حر');
+        toast('دورك: ' + myRoles.map(r => ROLE_N[r]).join(' و ') + ' — بس بتقدر تساعد بأي مكان!', 'good');
+        updateStage(); break;
+      case 'stage': stageInfo = m; updateStage(); banner('المرحلة ' + m.n, m.name); SFX.good(); setTimeout(() => say(pick(Q.stage)), 2800); break;
+      case 's': onSnap(m); break;
+      case 'toast': toast(m.msg, m.kind); if (m.kind === 'good') SFX.good(); else if (m.kind === 'bad') SFX.bad(); break;
+      case 'impact': onImpact(m.p); if (Math.random() < 0.6) say(pick(Q.impact)); break;
+      case 'fail': banner(ic('warn', 'xl') + '<br>كارثة!', m.why + '<br>رجعتو للمرحلة ' + m.back + ' وخسرتو جزء من الوقود', 4500); SFX.boom(1); unseat(); break;
+      case 'win': banner(ic('rocket', 'xl') + '<br>وصلتو لمحطة الإنقاذ!', 'نجيتو كلكم... بأعجوبة. أحسن طاقم بالمجرة!', 7000); SFX.good(); unseat(); break;
+      case 'pushed': if (!me.seat) { me.vx += m.dx * 7; me.vz += m.dz * 7; me.vy = 4; me.ground = false; me.tumble = 1.3; me.tumbleAx = 1; SFX.scream(); say(pick(Q.pushed).replace('$', m.from)); } else if (Math.random() < 0.5) { unseat(); me.tumble = 1; me.vy = 4; SFX.scream(); say(m.from + ' شلحك من الكرسي!'); } break;
+      case 'sfx': if (m.k === 'honk') SFX.honk(); break;
+      case 'emote': break;
+    }
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  function onSnap(m) {
+    const now = performance.now();
+    if (snap) { const dt = (now - snapTime) / 1000; if (dt > 0.01) shipAcc = shipAcc * 0.7 + 0.3 * (m.ship.speed - prevSpeed) / dt; }
+    if (snap) {
+      if (snap.ship.breaker && !m.ship.breaker) say(pick(Q.dark)); else if (!snap.ship.breaker && m.ship.breaker) say(pick(Q.light));
+      if (m.f.filter(f => f[1] === 'fire').length > snap.f.filter(f => f[1] === 'fire').length) say(pick(Q.fire));
+      if (snap.ship.oxy >= 25 && m.ship.oxy < 25) say(pick(Q.lowoxy));
+    }
+    prevSpeed = m.ship.speed; snapTime = now; snap = m;
+    for (const p of m.pl) {
+      const [pid, x, y, z, ry, an, seat, on, name, color, hat] = p;
+      if (pid === myPid) { if (me.seat && seat !== me.seat && now - me.seatT > 1200) { unseat(); } continue; }
+      let o = others.get(pid);
+      if (!o) { o = { x, y, z, ry, phase: 0 }; others.set(pid, o); }
+      Object.assign(o, { tx: x, ty: y, tz: z, try: ry, an, seat, on, name, color, hat, seen: now });
+    }
+    for (const [pid, o] of others) if (o.seen !== now) others.delete(pid);
+    updateHud();
+  }
+  function updateStage() {
+    if (!stageInfo) return;
+    $('stageName').textContent = 'المرحلة ' + (stageInfo.stage || stageInfo.n) + '/6: ' + stageInfo.name;
+    $('stageGoal').textContent = stageInfo.goal;
+  }
+
+  // ---------- HUD ----------
+  const toastBox = $('toasts');
+  function toast(msg, kind) {
+    const d = document.createElement('div'); d.textContent = msg; if (kind) d.className = kind; toastBox.appendChild(d);
+    while (toastBox.children.length > 3) toastBox.firstChild.remove();
+    setTimeout(() => d.remove(), 3800);
+  }
+  let bannerT = 0;
+  function banner(t, p, ms = 2600) { $('ovT').innerHTML = t; $('ovP').innerHTML = p; $('overlay').classList.remove('hidden'); clearTimeout(bannerT); bannerT = setTimeout(() => $('overlay').classList.add('hidden'), ms); }
+  $('overlay').onclick = () => $('overlay').classList.add('hidden');
+  function setBar(k, v, max, col, txt) {
+    const el = document.querySelector(`.bar[data-k=${k}]`); const p = Math.max(0, Math.min(1, v / max));
+    el.querySelector('b').style.setProperty('--v', (p * 100) + '%'); el.querySelector('b').style.setProperty('--c', col);
+    el.querySelector('s').textContent = txt !== undefined ? txt : Math.round(v); return el;
+  }
+  let alarmT = 0;
+  function updateHud() {
+    const s = snap.ship;
+    setBar('oxy', s.oxy, 100, '#3cf').classList.toggle('low', s.oxy < 30);
+    setBar('hull', s.hull, 100, '#9f9').classList.toggle('low', s.hull < 30);
+    setBar('fuel', s.fuel, 100, '#fc3').classList.toggle('low', s.fuel < 15);
+    const tot = s.alloc.eng + s.alloc.life + s.alloc.shield + s.alloc.radar;
+    setBar('power', s.breaker ? tot : 0, s.cap, s.breaker ? '#ffe14d' : '#f33', s.breaker ? tot + '/' + s.cap : 'OFF').classList.toggle('low', !s.breaker);
+    setBar('heat', s.heat, 130, s.heat > 100 ? '#f33' : s.heat > 80 ? '#f80' : '#f9a', Math.round(s.heat) + '°').classList.toggle('low', s.heat > 100);
+    $('speedo').textContent = s.speed.toFixed(1) + ' م/ث';
+    $('faults').innerHTML = snap.f.map(f => `<div>${ic(FIC[f[1]])} ${L.FAULT[f[1]].name}${f[1] === 'fire' || f[1] === 'leak' ? ' - ' + (roomAt(f[2], f[3]) || '') : ''}</div>`).join('');
+    let prog = s.locked ? ic('target') + ' الهدف على بعد ' + s.td + ' م' : ic('radar') + (s.radarOk ? ' الملاح لازم يقفل الهدف' : ' الرادار معطّل');
+    if (snap.stage === 2) prog += snap.landed ? ' · ' + ic('cell') + ' ' + snap.fuelIn + '/3' : '';
+    $('stageProg').innerHTML = prog;
+    if (snap.f.length && performance.now() - alarmT > 2500) { alarmT = performance.now(); SFX.alarm(); }
+    updatePanel();
+  }
+  function roomAt(x, z) { if (x > -2 && x < 2 && z > -18 && z < 20) return L.rooms[0].name; const r = L.rooms.find(r => x >= r.x0 - 0.5 && x <= r.x1 + 0.5 && z >= r.z0 - 0.5 && z <= r.z1 + 0.5 && r.id !== 'corr') || L.rooms[0]; return r.name; }
+  $('btnMenu').onclick = () => $('help').classList.toggle('hidden');
+
+  // ---------- الإدخال ----------
+  const keys = {}; const inp = { jx: 0, jy: 0, run: false, runToggle: false };
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+    if (keys[e.code]) return; keys[e.code] = true;
+    if (!inGame) return;
+    if (e.code === 'KeyR') shove(); if (e.code === 'KeyT') dance(); if (e.code === 'KeyE') act(); if (e.code === 'KeyQ') grab(); if (e.code === 'Space') { jump(); e.preventDefault(); }
+    if (e.code === 'Escape') unseat(); if (e.code === 'KeyH') $('help').classList.toggle('hidden');
+  });
+  addEventListener('keyup', e => { keys[e.code] = false; });
+  addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+  // عصا التحكم
+  const joy = $('joy'), knob = $('knob'); let joyId = null, jc = [0, 0];
+  joy.addEventListener('pointerdown', e => { joyId = e.pointerId; joy.setPointerCapture(e.pointerId); const r = joy.getBoundingClientRect(); jc = [r.left + r.width / 2, r.top + r.height / 2]; joyMove(e); e.preventDefault(); });
+  joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) joyMove(e); });
+  const joyEnd = e => { if (e.pointerId !== joyId) return; joyId = null; inp.jx = inp.jy = 0; knob.style.transform = ''; };
+  joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel', joyEnd);
+  function joyMove(e) { let dx = e.clientX - jc[0], dy = e.clientY - jc[1]; const l = Math.hypot(dx, dy), R = 50; if (l > R) { dx *= R / l; dy *= R / l; } knob.style.transform = `translate(${dx}px,${dy}px)`; inp.jx = dx / R; inp.jy = -dy / R; }
+  // أزرار
+  for (const b of document.querySelectorAll('.tb')) {
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault(); b.setPointerCapture(e.pointerId); SFX.init();
+      const k = b.dataset.b;
+      if (k === 'jump') jump(); if (k === 'act') act(); if (k === 'grab') grab();
+      if (k === 'run') { inp.runToggle = !inp.runToggle; b.classList.toggle('on', inp.runToggle); }
+      if (k === 'use') { useHeld = true; b.classList.add('on'); }
+      if (k === 'push') shove(); if (k === 'dance') dance();
+    });
+    const up = () => { if (b.dataset.b === 'use') { useHeld = false; b.classList.remove('on'); } };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  }
+  let useHeld = false;
+  // كاميرا بالسحب
+  const cv = $('c'); let camId = null, camLast = null;
+  cv.addEventListener('pointerdown', e => { if (camId !== null) return; camId = e.pointerId; camLast = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); SFX.init(); });
+  cv.addEventListener('pointermove', e => { if (e.pointerId !== camId) return; const dx = e.clientX - camLast[0], dy = e.clientY - camLast[1]; camLast = [e.clientX, e.clientY]; camYaw -= dx * 0.008; camPitch = Math.max(-1.3, Math.min(1.3, camPitch + dy * 0.006)); });
+  const camEnd = e => { if (e.pointerId === camId) camId = null; };
+  cv.addEventListener('pointerup', camEnd); cv.addEventListener('pointercancel', camEnd);
+
+  // ---------- الأفعال ----------
+  const heldItem = () => snap && snap.it.find(i => i[5] === myPid);
+  function nearest() {
+    if (!snap) return null;
+    let best = null, bd = 1e9; const held = heldItem();
+    const consider = (d, o) => { if (d < bd) { bd = d; best = o; } };
+    for (const k in L.stations) { const s = L.stations[k]; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < 1.7) consider(d - 0.5, { kind: 'seat', k, label: 'اجلس: ' + s.name }); }
+    const lv = L.fixtures.lever; let d = Math.hypot(lv.x - me.x, lv.z - me.z); if (d < 2.2) consider(d - 0.3, { kind: 'lever', label: snap.ship.breaker ? 'اطفي القاطع' : 'شغّل القاطع' });
+    const tk = L.fixtures.tank; d = Math.hypot(tk.x - me.x, tk.z - me.z); if (d < 2.4 && held && held[1] === 'fuel') consider(d - 1, { kind: 'tank', label: 'حط خلية الوقود بالخزان' });
+    for (const dr of L.doors) { d = Math.hypot(dr.x - me.x, dr.z - me.z); if (d < 2.0) consider(d, { kind: 'door', id: dr.id, label: snap.d[dr.id] ? 'سكّر الباب' : 'افتح الباب' }); }
+    return best;
+  }
+  function act() {
+    if (me.seat) return unseat();
+    const n = nearest(); if (!n) return;
+    SFX.click();
+    if (n.kind === 'seat') sit(n.k);
+    else if (n.kind === 'lever') send({ t: 'use', f: 'lever' });
+    else if (n.kind === 'tank') send({ t: 'use', f: 'tank' });
+    else if (n.kind === 'door') send({ t: 'door', id: n.id });
+  }
+  function grab() {
+    if (!snap || me.seat) return;
+    const h = heldItem();
+    if (h) { send({ t: 'drop', x: me.x - Math.sin(me.ry) * 0.8, y: Math.max(0.15, me.y + 0.15), z: me.z - Math.cos(me.ry) * 0.8 }); SFX.drop(); return; }
+    let best = null, bd = 2.2;
+    for (const i of snap.it) if (!i[5]) { const d = Math.hypot(i[2] - me.x, i[4] - me.z); if (d < bd) { bd = d; best = i; } }
+    if (best) { send({ t: 'pick', id: best[0] }); if (best[1] === 'duck') SFX.squeak(); else SFX.pick(); }
+  }
+  function jump() { if (me.seat) return; if (me.ground && me.tumble <= 0) { me.vy = 5.2; me.ground = false; SFX.jump(); } }
+  // ===== أشياء الفوضى =====
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const Q = {
+    impact: ['الكابتن الآلي: مين معطي الطيار رخصة؟!', 'الكابتن الآلي: كويكب. بالضبط بالنص. برافو.', 'الكابتن الآلي: هاد مش كويكب، هاد الطيار عم يصفّ السيارة', 'الكابتن الآلي: تم تسجيل الحادث بدفتر العار'],
+    fire: ['الكابتن الآلي: في حريق. لا تهلعوا. (أنا هلعت)', 'الكابتن الآلي: حدا عم يشوي؟ لأ؟ يعني حريق', 'الكابتن الآلي: الطفايات بالمخزن، مش بالمطبخ'],
+    dark: ['الكابتن الآلي: انقطعت الكهربا... وانقطعت الجاذبية معها. استمتعوا', 'الكابتن الآلي: مين قعد على القاطع؟', 'الكابتن الآلي: الجاذبية بإجازة لحتى ترجع الكهربا'],
+    light: ['الكابتن الآلي: رجعت الكهربا! انزلوا عن السقف', 'الكابتن الآلي: الجاذبية رجعت من الإجازة'],
+    slip: ['الكابتن الآلي: قشرة موز. بسفينة فضاء. ليش؟', 'الكابتن الآلي: هبوط اضطراري ناجح... على الضهر', 'الكابتن الآلي: 10/10 على الشقلبة'],
+    burn: ['الكابتن الآلي: أحد الرواد عم يحترق. حدا يرشّه!', 'الكابتن الآلي: هاد مش رقص، هاد حريق', 'الكابتن الآلي: نصيحة: ما توقف جوّا النار'],
+    pushed: ['الكابتن الآلي: $ دفشك! الصداقة انتهت', 'الكابتن الآلي: $ بيقول إنها كانت غلطة. كذاب', 'الكابتن الآلي: تم تسجيل عملية اعتداء من $'],
+    stage: ['الكابتن الآلي: نسبة نجاحكم المتوقعة: 3%', 'الكابتن الآلي: هالمرة رح نموت أبطأ إن شاء الله', 'الكابتن الآلي: أهلاً بطاقم الكوارث'],
+    dance: ['الكابتن الآلي: هاد مش وقت الرقص... بس حلو', 'الكابتن الآلي: السفينة عم تحترق وفي حدا عم يرقص'],
+    lowoxy: ['الكابتن الآلي: الأكسجين عم يخلص. تنفسوا بالدور', 'الكابتن الآلي: نصيحة: وقفوا حكي لتوفروا هوا'],
+  };
+  let sayT = 0;
+  function say(t) {
+    const el = $('captain'); el.textContent = t; el.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), 3800);
+    for (let i = 0; i < Math.min(14, t.length / 3); i++) setTimeout(() => SFX.tone(300 + Math.random() * 500, 0.05, 'square', 0.025), i * 70);
+  }
+  function shove() {
+    if (me.seat || me.tumble > 0) return;
+    let best = null, bd = 2.2;
+    for (const [pid, o] of others) { if (!o.on || o.seat) continue; const dx = o.x - me.x, dz = o.z - me.z, d = Math.hypot(dx, dz); const fwd = (-Math.sin(me.ry) * dx - Math.cos(me.ry) * dz) / (d || 1); if (d < bd && fwd > 0.3) { bd = d; best = { pid, dx: dx / d, dz: dz / d }; } }
+    me.shoveT = 0.35;
+    if (best) { send({ t: 'push', to: best.pid, dx: best.dx, dz: best.dz }); me.vx -= best.dx * 2; me.vz -= best.dz * 2; }
+    else SFX.tone(200, 0.1, 'sine', 0.05, -80);
+  }
+  function dance() { if (me.seat) return; me.danceT = 4; if (Math.random() < 0.5) say(pick(Q.dance)); for (let i = 0; i < 8; i++) setTimeout(() => SFX.tone([523, 659, 784, 659, 523, 784, 880, 1046][i], 0.18, 'triangle', 0.05), i * 220); }
+  function sit(k) {
+    const s = L.stations[k]; me.seat = k; me.seatT = performance.now(); me.x = s.x; me.z = s.z; me.y = 0; me.ry = s.yaw; me.vx = me.vz = 0;
+    camYaw = s.yaw; camPitch = k === 'PILOT' ? -0.05 : 0.45; send({ t: 'seat', s: k }); buildPanel(k);
+    document.body.classList.toggle('seat-pilot', k === 'PILOT'); document.body.classList.add('seated');
+  }
+  function unseat() {
+    if (!me.seat) return; const s = L.stations[me.seat];
+    if (me.seat === 'PILOT') { send({ t: 'ctl', k: 'yaw', v: 0 }); send({ t: 'ctl', k: 'pitch', v: 0 }); }
+    me.x = s.x + Math.sin(s.yaw) * 0.9; me.z = s.z + Math.cos(s.yaw) * 0.9;
+    me.seat = null; send({ t: 'seat', s: null }); $('panel').classList.add('hidden'); document.body.classList.remove('seat-pilot','seated');
+  }
+  $('pExit').onclick = unseat;
+
+  // ---------- لوحات المحطات ----------
+  function buildPanel(k) {
+    const s = L.stations[k]; $('pTitle').innerHTML = ic(s.icon) + ' محطة ' + s.name; $('panel').classList.remove('hidden');
+    const b = $('pBody');
+    if (k === 'PILOT') b.innerHTML = `<div class="status">${isTouch ? 'العصا اليسار' : 'WASD / الأسهم'}: يمين/يسار = دوران · فوق/تحت = صعود/هبوط</div>
+      <div class="prow"><span>السرعة</span><span class="val" id="pv_sp"></span></div>
+      <div class="prow"><span>الهدف</span><span id="pv_tg"></span></div><div id="pv_st" class="status"></div>`;
+    if (k === 'ENGINEER') b.innerHTML = `
+      <div class="prow"><span>الدفع</span><input type="range" id="r_thr" min="0" max="100" value="0"><span class="val" id="v_thr"></span></div>
+      <div class="prow"><span>التبريد</span><input type="range" id="r_cool" min="0" max="100" value="40"><span class="val" id="v_cool"></span></div>
+      <div class="prow"><span>الحرارة</span><span class="val" id="v_heat"></span><span>الوقود</span><span class="val" id="v_fuel"></span></div>
+      <div id="v_eng" class="status"></div>`;
+    if (k === 'NAV') b.innerHTML = `<canvas id="radar" width="240" height="240"></canvas>
+      <button id="btnLock" class="big go" style="margin-top:6px">${ic('target')} قفل الهدف للطيار</button><div id="v_nav" class="status"></div>`;
+    if (k === 'POWER') b.innerHTML = ['eng:المحركات:engine', 'life:دعم الحياة:oxy', 'shield:الدروع:hull', 'radar:الرادار:radar'].map(x => { const [id, n, icn] = x.split(':'); return `<div class="prow"><span>${ic(icn)} ${n}</span><button data-a="${id}" data-d="-1">−</button><div class="pips" id="pp_${id}">${'<i></i>'.repeat(4)}</div><button data-a="${id}" data-d="1">+</button></div>`; }).join('') + `<div id="v_pow" class="status"></div>`;
+    if (k === 'ENGINEER') {
+      $('r_thr').oninput = e => send({ t: 'ctl', k: 'throttle', v: e.target.value / 100 });
+      $('r_cool').oninput = e => send({ t: 'ctl', k: 'coolant', v: e.target.value / 100 });
+      if (snap) { $('r_thr').value = snap.ship.throttle * 100; $('r_cool').value = snap.ship.coolant * 100; }
+    }
+    if (k === 'NAV') $('btnLock').onclick = () => { send({ t: 'ctl', k: 'lock', v: 1 }); SFX.click(); };
+    if (k === 'POWER') b.onclick = e => { const a = e.target.dataset.a; if (!a || !snap) return; send({ t: 'ctl', k: 'alloc_' + a, v: snap.ship.alloc[a] + (+e.target.dataset.d) }); SFX.click(); };
+    else b.onclick = null;
+    updatePanel();
+  }
+  function stat(id, ok, txt) { const e = $(id); if (!e) return; e.textContent = txt; e.className = 'status ' + (ok ? 'good' : 'bad'); }
+  function updatePanel() {
+    if (!me.seat || !snap) return; const s = snap.ship;
+    if (me.seat === 'PILOT') {
+      $('pv_sp').textContent = s.speed.toFixed(1); $('pv_tg').textContent = s.locked ? s.td + ' م — اتبع السهم الأخضر' : 'الملاح ما قفل الهدف بعد!';
+      stat('pv_st', s.navOk, s.navOk ? 'نظام الملاحة سليم' : ' نظام الملاحة تالف! التوجيه بيخربط — بدها فيوز بغرفة الملاحة');
+    }
+    if (me.seat === 'ENGINEER') {
+      $('v_thr').textContent = Math.round(s.throttle * 100) + '%'; $('v_cool').textContent = Math.round(s.coolant * 100) + '%';
+      if (document.activeElement !== $('r_thr')) $('r_thr').value = s.throttle * 100;
+      $('v_heat').textContent = Math.round(s.heat) + '°'; $('v_heat').style.color = s.heat > 100 ? '#f44' : s.heat > 80 ? '#fa0' : '#fff'; $('v_fuel').textContent = Math.round(s.fuel);
+      stat('v_eng', s.engineOk && s.breaker && s.alloc.eng > 0 && s.fuel > 0, !s.breaker ? ' ما في كهربا!' : !s.engineOk ? ' المحرك معطّل — بدّه مفتاح ربط' : s.fuel <= 0 ? ' خلص الوقود' : s.alloc.eng === 0 ? ' المحركات ما إلها طاقة' : s.heat > 100 ? ' حرارة خطيرة! زيد التبريد أو خفف الدفع' : 'المحرك شغّال');
+    }
+    if (me.seat === 'NAV') {
+      drawRadar(); stat('v_nav', s.radarOk, s.radarOk ? (s.locked ? 'الهدف مقفول — احكي للطيار عن الكويكبات!' : 'اضغط قفل الهدف') : ' الرادار معطّل أو بلا طاقة');
+    }
+    if (me.seat === 'POWER') {
+      for (const a of ['eng', 'life', 'shield', 'radar']) { const e = $('pp_' + a); if (e) [...e.children].forEach((c, i) => c.classList.toggle('on', i < s.alloc[a])); }
+      const tot = s.alloc.eng + s.alloc.life + s.alloc.shield + s.alloc.radar;
+      stat('v_pow', s.breaker && tot <= s.cap, (s.breaker ? '' : ' القاطع مفصول! حدا يروح للرافعة على الحيط (E) — ') + 'الحمل ' + tot + ' / القدرة ' + s.cap + (tot > s.cap ? ' أكتر من القدرة' : ''));
+    }
+  }
+  function drawRadar() {
+    const c = $('radar'); if (!c) return; const x = c.getContext('2d'), W = 240, R = 115, s = snap.ship;
+    x.clearRect(0, 0, W, W);
+    if (!s.radarOk) { for (let k = 0; k < 500; k++) { x.fillStyle = `rgba(80,255,150,${Math.random() * 0.5})`; x.fillRect(Math.random() * W, Math.random() * W, 2, 2); } return; }
+    x.strokeStyle = '#1f6a'; for (const r of [R / 3, R * 2 / 3, R]) { x.beginPath(); x.arc(W / 2, W / 2, r, 0, 7); x.stroke(); }
+    const sweep = performance.now() / 600; x.strokeStyle = '#3f9'; x.beginPath(); x.moveTo(W / 2, W / 2); x.lineTo(W / 2 + Math.cos(sweep) * R, W / 2 + Math.sin(sweep) * R); x.stroke();
+    const range = 350, sc = R / range;
+    if (stageInfo) for (const a of stageInfo.asteroids) {
+      if (snap.dead.includes(a.id)) continue; const p = toLocal(a.x, a.y, a.z); const d = Math.hypot(p[0], p[2]); if (d > range) continue;
+      const near = Math.abs(p[1]) < a.r + 12; x.fillStyle = near ? '#ff5a3a' : '#a86'; x.beginPath(); x.arc(W / 2 + p[0] * sc, W / 2 + p[2] * sc, Math.max(2, a.r * sc * 1.5), 0, 7); x.fill();
+    }
+    if (stageInfo && stageInfo.target) {
+      const t = stageInfo.target, p = toLocal(t.x, t.y, t.z), d = Math.hypot(p[0], p[2]); let px = p[0] * sc, pz = p[2] * sc;
+      if (d > range) { px = p[0] / d * R; pz = p[2] / d * R; }
+      x.fillStyle = s.locked ? '#3fffb0' : '#ff0'; x.beginPath(); x.arc(W / 2 + px, W / 2 + pz, 6, 0, 7); x.fill();
+      x.fillStyle = '#fff'; x.font = '12px sans-serif'; x.fillText(p[1] > 20 ? '▲' : p[1] < -20 ? '▼' : '●', W / 2 + px + 8, W / 2 + pz + 4);
+    }
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(W / 2, W / 2 - 8); x.lineTo(W / 2 - 5, W / 2 + 6); x.lineTo(W / 2 + 5, W / 2 + 6); x.fill();
+  }
+
+  // ---------- تحويل الفضاء الخارجي لإحداثيات السفينة ----------
+  let cyw = 1, syw = 0, cp = 1, spt = 0;
+  function toLocal(wx, wy, wz) {
+    const dx = wx - shipD.x, dy = wy - shipD.y, dz = wz - shipD.z;
+    const x1 = dx * cyw - dz * syw, z1 = dx * syw + dz * cyw;
+    return [x1, dy * cp + z1 * spt, -dy * spt + z1 * cp];
+  }
+
+  // ---------- الفيزياء المحلية ----------
+  const DOORS = L.doors.map(d => d.axis === 'x' ? { x0: d.x - 1.2, x1: d.x + 1.2, z0: d.z - 0.15, z1: d.z + 0.15, y0: 0, y1: 3 } : { x0: d.x - 0.15, x1: d.x + 0.15, z0: d.z - 1.2, z1: d.z + 1.2, y0: 0, y1: 3 });
+  const RAD = 0.35;
+  function collide() {
+    const list = World.solids.concat(snap ? DOORS.filter((d, i) => !snap.d[i]) : []);
+    let ground = 0;
+    for (const b of list) {
+      const inX = me.x > b.x0 - RAD * 0.6 && me.x < b.x1 + RAD * 0.6, inZ = me.z > b.z0 - RAD * 0.6 && me.z < b.z1 + RAD * 0.6;
+      if (me.y >= b.y1 - 0.35 && inX && inZ) { ground = Math.max(ground, b.y1); continue; }
+      if (me.y + 1.7 < b.y0 || me.y >= b.y1 - 0.35) continue;
+      const cx = Math.max(b.x0, Math.min(me.x, b.x1)), cz = Math.max(b.z0, Math.min(me.z, b.z1));
+      let dx = me.x - cx, dz = me.z - cz, d = Math.hypot(dx, dz);
+      if (d < RAD) {
+        if (d < 1e-4) { // داخل الصندوق
+          const pens = [[me.x - b.x0, -1, 0], [b.x1 - me.x, 1, 0], [me.z - b.z0, 0, -1], [b.z1 - me.z, 0, 1]].sort((a, c) => a[0] - c[0])[0];
+          me.x += pens[1] * (pens[0] + RAD); me.z += pens[2] * (pens[0] + RAD); continue;
+        }
+        const push = RAD - d; me.x += dx / d * push; me.z += dz / d * push;
+        const vn = (me.vx * dx + me.vz * dz) / d; if (vn < 0) { if (vn < -5 && me.tumble > 0) SFX.bonk(); me.vx -= vn * dx / d * 1.3; me.vz -= vn * dz / d * 1.3; }
+      }
+    }
+    return ground;
+  }
+  let sendT = 0, repT = 0, repAcc = 0, stepT = 0;
+  function update(dt) {
+    if (!snap) return;
+    const s = snap.ship;
+    // حركة السفينة المعروضة (استقراء بين اللقطات)
+    const age = Math.min(0.2, (performance.now() - snapTime) / 1000);
+    const fx = -Math.sin(s.yaw) * Math.cos(s.pitch), fy = Math.sin(s.pitch), fz = -Math.cos(s.yaw) * Math.cos(s.pitch);
+    shipD.x = s.x + fx * s.speed * age; shipD.y = s.y + fy * s.speed * age; shipD.z = s.z + fz * s.speed * age;
+    let dyaw = s.yaw - shipD.yaw; shipD.yaw += dyaw * Math.min(1, dt * 10); shipD.pitch += (s.pitch - shipD.pitch) * Math.min(1, dt * 10);
+    cyw = Math.cos(shipD.yaw); syw = Math.sin(shipD.yaw); cp = Math.cos(shipD.pitch); spt = Math.sin(shipD.pitch);
+
+    if (me.seat) {
+      const st = L.stations[me.seat]; me.x = st.x; me.z = st.z; me.y = 0; me.ry = st.yaw;
+      if (me.seat === 'PILOT') {
+        let jx = inp.jx, jy = inp.jy;
+        if (keys.KeyA || keys.ArrowLeft) jx = -1; if (keys.KeyD || keys.ArrowRight) jx = 1; if (keys.KeyW || keys.ArrowUp) jy = 1; if (keys.KeyS || keys.ArrowDown) jy = -1;
+        const yv = Math.round(-jx * 10) / 10, pv = Math.round(jy * 10) / 10;
+        if (yv !== me.lyaw || pv !== me.lpit) { me.lyaw = yv; me.lpit = pv; send({ t: 'ctl', k: 'yaw', v: yv }); send({ t: 'ctl', k: 'pitch', v: pv }); }
+      }
+      me.an = 5;
+    } else {
+      // إدخال الحركة
+      let ix = inp.jx, iy = inp.jy;
+      if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1; if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
+      const il = Math.hypot(ix, iy); if (il > 1) { ix /= il; iy /= il; }
+      const run = keys.ShiftLeft || keys.ShiftRight || inp.runToggle;
+      const sp = run ? 5.6 : 3.2;
+      const fwx = -Math.sin(camYaw), fwz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
+      const wx = (rx * ix + fwx * iy) * sp, wz = (rz * ix + fwz * iy) * sp;
+      const ctrl = me.tumble > 0 ? 0.05 : me.ground ? 12 : 3;
+      me.vx += (wx - me.vx) * Math.min(1, ctrl * dt); me.vz += (wz - me.vz) * Math.min(1, ctrl * dt);
+      if (me.tumble <= 0) me.ry = camYaw;
+      // قوى السفينة: التسارع يدفش الطاقم لورا، الدوران لجنب
+      me.vz += shipAcc * 0.35 * dt * (me.ground ? 1 : 0.5);
+      me.vx += (s.yawIn) * s.speed * 0.025 * dt;
+      if (snap && stageInfo && stageInfo.n === 4 || (snap && snap.stage === 4)) me.vx += Math.sin(performance.now() / 700) * 0.6 * dt;
+      // الجاذبية
+      const lowG = !s.breaker;
+      me.vy -= (lowG ? 3.2 : 14) * dt;
+      // قشر الموز
+      if (me.ground && me.tumble <= 0 && Math.hypot(me.vx, me.vz) > 1.5) for (const i of snap.it) if (i[1] === 'banana' && !i[5] && Math.hypot(i[2] - me.x, i[4] - me.z) < 0.55) { me.tumble = 1.4; me.vy = 6; me.ground = false; me.vx *= 2.2; me.vz *= 2.2; me.tumbleAx = -1; SFX.slip(); say(pick(Q.slip)); break; }
+      // التسرب بيشفطك
+      for (const f of snap.f) if (f[1] === 'leak') { const dx = f[2] - me.x, dz = f[3] - me.z, d = Math.hypot(dx, dz); if (d < 5 && d > 0.6) { const k = (5 - d) * 1.6 * dt; me.vx += dx / d * k; me.vz += dz / d * k; } }
+      // النار بتشعل فيك
+      if (me.burnT > 0) { me.burnT -= dt; const a = T * 3; me.vx += Math.cos(a) * 30 * dt; me.vz += Math.sin(a * 1.3) * 30 * dt; if (Math.random() < 0.5) particle(me.x, me.y + 0.8, me.z, rnd(0.4), 1.5, rnd(0.4), 0.7, [1, 0.5, 0.1], 0.12, true); }
+      else for (const f of snap.f) if (f[1] === 'fire' && Math.hypot(f[2] - me.x, f[3] - me.z) < 0.9) { me.burnT = 3; SFX.scream(); say(pick(Q.burn)); break; }
+      if (me.danceT > 0) me.danceT -= dt; if (me.shoveT > 0) me.shoveT -= dt;
+      me.x += me.vx * dt; me.z += me.vz * dt; me.y += me.vy * dt;
+      const g = collide();
+      if (me.y <= g) { if (me.vy < -9) { SFX.bonk(); me.tumble = Math.max(me.tumble, 0.6); } me.y = g; me.vy = 0; me.ground = true; } else me.ground = me.y - g < 0.05;
+      if (me.y > L.H - 1.75) { me.y = L.H - 1.75; if (me.vy > 0) { me.vy = 0; SFX.bonk(); } }
+      if (me.tumble > 0) me.tumble -= dt;
+      const hs = Math.hypot(me.vx, me.vz);
+      me.phase += hs * dt * 3;
+      me.an = me.tumble > 0 ? 3 : me.burnT > 0 ? 7 : me.shoveT > 0 ? 8 : me.danceT > 0 && hs < 0.5 ? 6 : !me.ground ? 4 : hs > 4.2 ? 2 : hs > 0.4 ? 1 : 0;
+      if (me.ground && hs > 0.4) { stepT -= dt * hs; if (stepT < 0) { stepT = 1.6; SFX.tone(90 + Math.random() * 30, 0.05, 'triangle', 0.03); } }
+      // استخدام الأداة
+      const using = useHeld || keys.KeyF;
+      const held = heldItem();
+      me.spray = 0;
+      if (using && held && held[1] === 'duck' && !me.sqk) { SFX.squeak(); me.sqk = 1; } if (!using) me.sqk = 0;
+      if (using && held && L.ITEM[held[1]].fixes.length) {
+        me.spray = 1; let target = null, bd = 2.6;
+        for (const f of snap.f) if (L.FAULT[f[1]].tool === held[1]) { const d = Math.hypot(f[2] - me.x, f[3] - me.z); if (d < bd) { bd = d; target = f; } }
+        repAcc += dt; repT -= dt;
+        if (repT <= 0) { repT = 0.2; if (target) send({ t: 'repair', fid: target[0], dt: repAcc }); repAcc = 0; if (held[1] === 'ext') SFX.spray(); else SFX.tone(1200 + Math.random() * 400, 0.04, 'square', 0.02); }
+        if (held[1] === 'ext') for (let k = 0; k < 3; k++) particle(me.x - Math.sin(me.ry) * 0.6, me.y + 1, me.z - Math.cos(me.ry) * 0.6, -Math.sin(me.ry) * 5 + rnd(1), rnd(1), -Math.cos(me.ry) * 5 + rnd(1), 0.5, [0.9, 0.95, 1], 0.12);
+        else if (target && Math.random() < 0.5) particle(target[2], 1, target[3], rnd(3), 2 + rnd(2), rnd(3), 0.4, [1, 0.8, 0.3], 0.05, true);
+      }
+    }
+    // إرسال الموقع
+    sendT -= dt; if (sendT <= 0) { sendT = 0.066; send({ t: 'pos', x: +me.x.toFixed(2), y: +me.y.toFixed(2), z: +me.z.toFixed(2), ry: +me.ry.toFixed(2), an: me.an + (me.spray ? 10 : 0) }); }
+    // تنعيم اللاعبين الآخرين
+    for (const o of others.values()) {
+      const k = Math.min(1, dt * 12); const px = o.x, pz = o.z;
+      o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; o.z += (o.tz - o.z) * k;
+      let d = o.try - o.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); o.ry += d * k;
+      o.phase += Math.hypot(o.x - px, o.z - pz) * 3;
+    }
+    // المؤشر
+    const n = me.seat ? null : nearest(); const held = heldItem();
+    let pr = n ? (isTouch ? 'E: ' : '[E] ') + n.label : '';
+    if (!n && !me.seat) {
+      let near = null; for (const i of snap.it) if (!i[5] && Math.hypot(i[2] - me.x, i[4] - me.z) < 2.2) near = i;
+      if (near && !held) pr = (isTouch ? '' : '[Q] ') + 'احمل ' + L.ITEM[near[1]].name;
+      else if (held) {
+        const f = snap.f.find(f => L.FAULT[f[1]].tool === held[1] && Math.hypot(f[2] - me.x, f[3] - me.z) < 2.6);
+        pr = f ? (isTouch ? 'اضغط مطوّل على استخدام: ' : 'اضغط مطوّل [F]: ') + 'صلّح ' + L.FAULT[f[1]].name + ' (' + f[4] + '%)' : 'معك: ' + L.ITEM[held[1]].name;
+      }
+    }
+    $('prompt').textContent = pr; $('cross').classList.toggle('hidden', !!me.seat);
+    // سهم الهدف للطيار
+    const showArrow = s.locked && stageInfo && stageInfo.target && (me.seat === 'PILOT' || me.seat === 'NAV');
+    $('arrow').classList.toggle('hidden', !showArrow);
+    if (showArrow) {
+      const t = stageInfo.target, p = toLocal(t.x, t.y, t.z), ang = Math.atan2(p[0], -p[2]);
+      $('arrow').firstElementChild.style.transform = `rotate(${ang - Math.PI / 2}rad)`;
+      const el = Math.atan2(p[1], Math.hypot(p[0], p[2]));
+      $('arrow').lastElementChild.textContent = s.td + 'م ' + (el > 0.12 ? '- اطلع لفوق' : el < -0.12 ? '- انزل لتحت' : '');
+    }
+  }
+  const rnd = a => (Math.random() * 2 - 1) * a;
+
+  function onImpact(p) {
+    shake = Math.max(shake, 0.25 + p * 0.6); SFX.boom(p);
+    $('flash').style.transition = 'none'; $('flash').style.opacity = 0.35 * p + 0.1; requestAnimationFrame(() => { $('flash').style.transition = 'opacity .5s'; $('flash').style.opacity = 0; });
+    if (me.seat && p > 0.5 && Math.random() < 0.4) { unseat(); toast('طرت من الكرسي!', 'warn'); }
+    if (!me.seat) { me.vx += rnd(5 * p + 1); me.vz += rnd(5 * p + 1) + 3 * p; me.vy = 3 + 3 * p; me.ground = false; me.tumble = 0.8 + p; me.tumbleAx = Math.random() < 0.5 ? 1 : -1; }
+    for (let k = 0; k < 30; k++) particle(me.x + rnd(6), 2.5, me.z + rnd(6), rnd(3), rnd(2), rnd(3), 0.8, [1, 0.7, 0.3], 0.06, true);
+  }
+
+  // ---------- الجسيمات ----------
+  const parts = [];
+  function particle(x, y, z, vx, vy, vz, life, col, size, add) { if (parts.length > 400) return; parts.push({ x, y, z, vx, vy, vz, life, max: life, col, size, add }); }
+
+  // ---------- الرسم ----------
+  const R = new Renderer(cv); R.makeStars(1400);
+  const tmpM = new Float32Array(16), baseM = new Float32Array(16), partM = new Float32Array(16);
+  function drawPart(mesh, px, py, pz, rx, ox, oy, oz, sx, sy, sz, col, emis) {
+    const c = Math.cos(rx), s = Math.sin(rx);
+    M4.trs(partM, px + ox, py + oy * c - oz * s, pz + oy * s + oz * c, rx, 0, 0, sx, sy, sz);
+    M4.mul(tmpM, baseM, partM); R.draw(mesh, 0, 0, 0, 0, 0, 0, col, emis, 0, 0, 0, tmpM);
+  }
+  const WHITE = [0.92, 0.93, 0.96], VISOR = [0.05, 0.08, 0.12], VISE = [0.1, 0.5, 0.7];
+  const pA = new Float32Array(16), pB = new Float32Array(16);
+  function drawPart2(mesh, px, py, pz, rx, rz, ox, oy, oz, sx, sy, sz, col, emis) {
+    M4.trs(pA, px, py, pz, rx, 0, rz, 1, 1, 1); M4.trs(pB, ox, oy, oz, 0, 0, 0, sx, sy, sz);
+    M4.mul(pA, pA, pB); M4.mul(tmpM, baseM, pA); R.draw(mesh, 0, 0, 0, 0, 0, 0, col, emis, 0, 0, 0, tmpM);
+  }
+  const BLACK = [0.02, 0.02, 0.03], EYEW = [1, 1, 1];
+  // رائد فضاء مضحك: جسم بيضة مرن، خوذة كبيرة بتتمرجح، عيون بتلف، إيدين معكرونة
+  function drawChar(x, y, z, ry, colHex, phase, an, hat, t, tumbleAx, heldType, st, dt = 0.016) {
+    const col = hex3(colHex || '#fff'), dk = col.map(v => v * 0.6);
+    const a10 = an % 10, moving = a10 === 1 || a10 === 2, tum = a10 === 3, air = a10 === 4, seated = a10 === 5, spraying = an >= 10;
+    st = st || (drawChar._s = drawChar._s || {});
+    // نوابض للترجرج
+    if (st.lx === undefined) { st.lx = x; st.lz = z; st.lean = 0; st.lv = 0; st.hw = 0; st.hv = 0; st.sq = 0; st.sv = 0; st.ly = y; }
+    const spd = Math.hypot(x - st.lx, z - st.lz) / Math.max(dt, 0.001), vy = (y - st.ly) / Math.max(dt, 0.001); st.lx = x; st.lz = z; st.ly = y;
+    const k = Math.min(dt, 0.05);
+    const leanT = -Math.min(spd, 7) * 0.05;
+    st.lv += ((leanT - st.lean) * 90 - st.lv * 7) * k; st.lean += st.lv * k;
+    st.hv += ((st.lean * 1.6 - st.hw) * 70 - st.hv * 4) * k + (moving ? Math.sin(phase * 2) * 2.2 * k * 60 * 0.02 : 0); st.hw += st.hv * k;
+    const sqT = air ? Math.max(-0.2, Math.min(0.2, vy * 0.04)) : 0;
+    st.sv += ((sqT - st.sq) * 120 - st.sv * 6) * k + (moving ? Math.cos(phase * 2) * 0.9 * k : 0); st.sq += st.sv * k;
+    const dancing = a10 === 6, burning = a10 === 7, shoving = a10 === 8;
+    let rxB = st.lean, rzB = moving ? Math.sin(phase) * 0.12 : Math.sin(t * 1.3) * 0.03, yb = y;
+    if (dancing) { rzB = Math.sin(t * 9) * 0.35; ry += Math.sin(t * 4.5) * 0.8; yb += Math.abs(Math.sin(t * 9)) * 0.25; }
+    if (shoving) rxB = -0.5;
+    if (burning) { rzB = Math.sin(t * 25) * 0.2; if (Math.random() < 0.4) particle(x + rnd(0.3), y + 0.9, z + rnd(0.3), rnd(0.5), 2, rnd(0.5), 0.6, [1, 0.5, 0.1], 0.12, true); if (Math.random() < 0.3) particle(x, y + 1.5, z, rnd(0.3), 1.5, rnd(0.3), 1.2, [0.2, 0.2, 0.2], 0.2); }
+    if (tum) { rxB = t * 9 * (tumbleAx || 1); rzB = t * 5; yb += 0.7; }
+    const hop = moving ? Math.abs(Math.sin(phase)) * 0.12 : 0;
+    M4.trs(baseM, x, yb + hop, z, rxB, ry, rzB, 1, 1, 1);
+    if (tum) { M4.trs(pB, 0, -0.7, 0, 0, 0, 0, 1, 1, 1); M4.mul(baseM, baseM, pB); }
+    const sw = moving ? Math.sin(phase) * (a10 === 2 ? 1.0 : 0.7) : air ? 0.6 : 0;
+    const sq = st.sq, bsx = 1 - sq * 0.6, bsy = 1 + sq;
+    // رجلين قصار وأقدام كبيرة
+    for (const sd of [-1, 1]) {
+      const r = seated ? -1.4 : sd * sw;
+      drawPart2('cyl', 0.17 * sd, 0.42, 0, r, 0, 0, -0.17, 0, 0.2, 0.32, 0.2, WHITE);
+      drawPart2('sph', 0.17 * sd, 0.42, 0, r, 0, 0, -0.36, -0.1, 0.32, 0.2, 0.46, col);
+    }
+    // الجسم: بيضة بتنعصر وتنمط
+    drawPart2('sph', 0, 0.42, 0, 0, 0, 0, 0.42 * bsy, 0, 0.86 * bsx, 0.9 * bsy, 0.72 * bsx, col);
+    drawPart2('sph', 0, 0.42, 0, 0, 0, 0, 0.36 * bsy, -0.2, 0.6 * bsx, 0.62 * bsy, 0.4, WHITE);
+    drawPart2('sph', 0, 0.42, 0, 0, 0, 0, 0.5 * bsy, -0.38 * bsx, 0.1, 0.1, 0.05, [0.9, 0.2, 0.2], [0.6, 0.05, 0.05]);
+    drawPart2('box', 0, 0.42, 0, 0, 0, 0, 0.5 * bsy, 0.36 * bsx, 0.44, 0.5, 0.2, [0.7, 0.72, 0.76]);
+    drawPart2('cyl', 0, 0.42, 0, 0, 0, 0, 0.5 * bsy, 0.48 * bsx, 0.12, 0.3, 0.12, [0.9, 0.5, 0.1], [0.4, 0.15, 0]);
+    // إيدين معكرونة (ثلاث قطع كل وحدة إلها تأخير)
+    for (const sd of [-1, 1]) {
+      let ax = 0.42 * sd * bsx, ay = 0.42 + 0.62 * bsy, az = 0;
+      const base = shoving ? -1.6 : (dancing || burning) ? Math.PI - 0.3 + Math.sin(t * (burning ? 30 : 9) + sd) * 0.5 : heldType ? -1.3 + (spraying ? Math.sin(t * 30) * 0.1 : 0) : sd * sw * 0.9 - 0.1;
+      for (let j = 0; j < 3; j++) {
+        const flop = tum ? Math.sin(t * 18 + j + sd) * 1.6 : Math.sin(phase * 1 - j * 0.9) * (moving ? 0.35 : 0.08) * sd + Math.sin(t * 2 + j) * 0.05;
+        const ang = base + flop * (j + 1) * 0.5, out = sd * (0.25 + j * 0.15);
+        const ddy = -Math.cos(ang) * 0.16, ddz = Math.sin(ang) * 0.16 * -1, ddx = Math.sin(out) * 0.06;
+        drawPart2('sph', ax, ay, az, 0, 0, 0, 0, 0, 0.17, 0.17, 0.17, col);
+        ax += ddx; ay += ddy; az += ddz;
+      }
+      drawPart2('sph', ax, ay, az, 0, 0, 0, 0, 0, 0.24, 0.22, 0.24, WHITE);
+      if (heldType && sd === 1) { M4.trs(pA, ax - 0.4, ay, az - 0.1, 0, 0, 0, 1, 1, 1); M4.mul(tmpM, baseM, pA); drawItemAt(heldType, new Float32Array(tmpM), t); }
+    }
+    // الخوذة: كبيرة وبتتمرجح فوق الجسم
+    const hy = 0.42 + 0.9 * bsy;
+    const hrx = st.hw, hrz = moving ? Math.sin(phase + 0.8) * 0.18 : Math.sin(t * 1.7) * 0.05;
+    drawPart2('cyl', 0, hy - 0.05, 0, 0, 0, 0, 0, 0, 0.5, 0.1, 0.5, [0.65, 0.67, 0.7]);
+    drawPart2('sph', 0, hy, 0, hrx, hrz, 0, 0.42, 0, 0.92, 0.86, 0.88, WHITE);
+    drawPart2('sph', 0, hy, 0, hrx, hrz, 0, 0.44, -0.16, 0.7, 0.52, 0.62, VISOR, VISE);
+    drawPart2('sph', 0, hy, 0, hrx, hrz, -0.15, 0.58, -0.45, 0.1, 0.06, 0.04, [0, 0, 0], [0.8, 0.95, 1]);
+    // عيون بتلف جوّا الفيزور
+    for (const sd of [-1, 1]) {
+      const px = Math.sin(t * 7 + sd * 2 + st.hw * 9) * 0.03 + st.hv * 0.01 * sd, py = Math.cos(t * 5 + sd) * 0.03 + st.lv * 0.01;
+      drawPart2('sph', 0, hy, 0, hrx, hrz, 0.14 * sd, 0.48, -0.43, 0.2, 0.22, 0.08, EYEW, [0.6, 0.6, 0.6]);
+      drawPart2('sph', 0, hy, 0, hrx, hrz, 0.14 * sd + px, 0.47 + py, -0.47, 0.09, 0.1, 0.04, BLACK);
+    }
+    // قبعات بزنبرك
+    const boing = Math.sin(t * 9) * st.hv * 0.05 + st.hw * 0.4;
+    if (hat === 1) { drawPart2('cyl', 0, hy, 0, hrx + boing, hrz, 0.2, 1.0, 0, 0.04, 0.5, 0.04, [0.7, 0.7, 0.7]); drawPart2('sph', 0, hy, 0, hrx + boing * 1.6, hrz, 0.2, 1.3, 0, 0.18, 0.18, 0.18, [1, 0.2, 0.2], [0.8, 0.1, 0.1]); }
+    if (hat === 2) { drawPart2('cone', 0, hy, 0, hrx + boing * 0.5, hrz, 0, 1.05, 0, 0.55, 0.5, 0.55, col); drawPart2('sph', 0, hy, 0, hrx + boing, hrz, 0, 1.32, 0, 0.12, 0.12, 0.12, [1, 1, 1]); }
+    if (hat === 3) { drawPart2('sph', 0, hy, 0, hrx, hrz, 0, 0.82, 0, 0.94, 0.5, 0.9, col); drawPart2('box', 0, hy, 0, hrx, hrz, 0, 0.8, -0.5, 0.6, 0.05, 0.38, col); drawPart2('sph', 0, hy, 0, hrx, hrz, 0, 1.06, 0, 0.12, 0.08, 0.12, [1, 1, 1]); }
+  }
+  function drawItemAt(type, mat, t) {
+    if (type === 'banana' || type === 'duck') { const sb = (mesh, x, y, z, sx, sy, sz, col, rx = 0, rz = 0) => { M4.trs(partM, x, y, z, rx, 0, rz, sx, sy, sz); M4.mul(tmpM, mat, partM); R.draw(mesh, 0, 0, 0, 0, 0, 0, col, null, 0, 0, 0, tmpM); };
+      if (type === 'banana') { for (let k = -2; k <= 2; k++) sb('sph', k * 0.09, -0.2 + Math.abs(k) * 0.035, 0, 0.14, 0.09, 0.12, [1, 0.85, 0.15]); for (const a of [-0.9, 0, 0.9]) sb('sph', Math.sin(a) * 0.17, -0.22, Math.cos(a) * 0.17, 0.06, 0.03, 0.2, [0.95, 0.8, 0.2], 0, a); sb('cyl', -0.24, -0.1, 0, 0.03, 0.08, 0.03, [0.3, 0.2, 0.05]); }
+      else { sb('sph', 0, -0.05, 0, 0.36, 0.28, 0.44, [1, 0.85, 0.1]); sb('sph', 0, 0.17, -0.12, 0.22, 0.22, 0.22, [1, 0.85, 0.1]); sb('cone', 0, 0.15, -0.28, 0.1, 0.12, 0.1, [1, 0.45, 0.05], -Math.PI / 2); for (const sd of [-1, 1]) sb('sph', sd * 0.07, 0.22, -0.21, 0.05, 0.05, 0.03, [0, 0, 0]); }
+      return; }
+    const sub = (mesh, x, y, z, sx, sy, sz, col, emis, rx = 0, rz = 0) => { M4.trs(partM, x, y, z, rx, 0, rz, sx, sy, sz); M4.mul(tmpM, mat, partM); R.draw(mesh, 0, 0, 0, 0, 0, 0, col, emis, 0, 0, 0, tmpM); };
+    if (type === 'ext') { sub('cyl', 0, 0, 0, 0.22, 0.55, 0.22, [0.85, 0.1, 0.08]); sub('cyl', 0, 0.32, 0, 0.1, 0.1, 0.1, [0.2, 0.2, 0.2]); sub('cyl', 0, 0.32, -0.15, 0.05, 0.3, 0.05, [0.1, 0.1, 0.1], null, Math.PI / 2); }
+    if (type === 'wrench') { sub('box', 0, 0, 0, 0.08, 0.6, 0.06, [0.7, 0.72, 0.78]); sub('box', 0, 0.32, 0, 0.22, 0.1, 0.07, [0.7, 0.72, 0.78]); sub('box', 0, -0.22, 0, 0.1, 0.16, 0.08, [0.9, 0.5, 0.1]); }
+    if (type === 'fuse') { sub('cyl', 0, 0, 0, 0.14, 0.35, 0.14, [1, 0.85, 0.2], [0.5, 0.35, 0]); sub('cyl', 0, 0.2, 0, 0.16, 0.06, 0.16, [0.6, 0.6, 0.6]); sub('cyl', 0, -0.2, 0, 0.16, 0.06, 0.16, [0.6, 0.6, 0.6]); }
+    if (type === 'fuel') { const g = 0.4 + Math.sin(t * 4) * 0.2; sub('cyl', 0, 0, 0, 0.36, 0.6, 0.36, [0.2, 0.8, 0.3], [0.1 * g, 0.6 * g, 0.15 * g]); sub('cyl', 0, 0.33, 0, 0.4, 0.08, 0.4, [0.3, 0.3, 0.3]); sub('cyl', 0, -0.33, 0, 0.4, 0.08, 0.4, [0.3, 0.3, 0.3]); }
+  }
+  const itemMat = new Float32Array(16);
+  const doorAnim = L.doors.map(() => 1);
+  const ALARM = [1, 0.1, 0.05];
+
+  let last = performance.now(), T = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+    if (!inGame || !snap) { idleRender(dt); return; }
+    update(dt);
+    const s = snap.ship;
+    // الكاميرا
+    let fov = 1.25;
+    const bobY = me.seat ? 0 : (me.an % 10 === 1 || me.an % 10 === 2 ? Math.sin(me.phase * 2) * 0.06 : 0);
+    const eyeH = me.seat ? 1.3 : 1.62;
+    const lx = -Math.sin(camYaw) * Math.cos(camPitch), ly = -Math.sin(camPitch), lz = -Math.cos(camYaw) * Math.cos(camPitch);
+    let eye = [me.x + (me.tumble > 0 ? rnd(0.08) : 0), me.y + eyeH + bobY, me.z];
+    if (me.tumble > 0) eye[1] -= 0.6; // وقعت على الأرض
+    let tgt = [eye[0] + lx, eye[1] + ly + (me.tumble > 0 ? Math.sin(T * 12) * 0.4 : 0), eye[2] + lz];
+    if (shake > 0) { tgt[0] += rnd(shake * 0.15); tgt[1] += rnd(shake * 0.15); eye[1] += rnd(shake * 0.05); shake = Math.max(0, shake - dt * 1.5); }
+    // الأضواء
+    const alarm = snap.f.length > 0, pulse = alarm ? (Math.sin(T * 5) * 0.5 + 0.5) : 0;
+    const dark = !s.breaker;
+    for (let i = 0; i < 8; i++) {
+      const l = World.roomLights[i];
+      if (l && i < 7) { R.lights.set([l.x, l.y, l.z], i * 3); const f = dark ? 0.08 + (Math.random() < 0.03 ? 0.4 : 0) : 1.2; R.lightC.set([l.c[0] * f, l.c[1] * f, l.c[2] * f], i * 3); }
+      else { R.lights.set([me.x, 2.8, me.z], i * 3); R.lightC.set(alarm ? [ALARM[0] * pulse * 1.5, ALARM[1] * pulse, ALARM[2] * pulse] : dark ? [0.15, 0.2, 0.3] : [0.2, 0.2, 0.25], i * 3); }
+    }
+    const amb = dark ? [0.05, 0.05, 0.08] : [0.32 + pulse * 0.1, 0.32, 0.38];
+    R.starRot = M4.mul(M4.create(), M4.trs(M4.create(), 0, 0, 0, -shipD.pitch, 0, 0, 1, 1, 1), M4.trs(M4.create(), 0, 0, 0, 0, -shipD.yaw, 0, 1, 1, 1));
+    R.begin(eye, tgt, fov, amb, [0, 1, 0], [0, 0, 0]);
+    // المجسمات الثابتة
+    for (const o of World.statics) R.draw(o.mesh, 0, 0, 0, 0, 0, 0, o.col, dark && o.emis ? null : o.emis, 0, 0, 0, o.mat);
+    // الأبواب
+    L.doors.forEach((d, i) => {
+      doorAnim[i] += ((snap.d[i] ? 1 : 0) - doorAnim[i]) * Math.min(1, dt * 6);
+      const y = 1.5 + doorAnim[i] * 2.7;
+      if (d.axis === 'x') { R.draw('box', d.x, y, d.z, 2.4, 3, 0.18, [0.5, 0.52, 0.6]); R.draw('box', d.x, y, d.z, 0.2, 2.6, 0.22, [1, 0.7, 0.1], [0.3, 0.2, 0]); }
+      else { R.draw('box', d.x, y, d.z, 0.18, 3, 2.4, [0.5, 0.52, 0.6]); R.draw('box', d.x, y, d.z, 0.22, 2.6, 0.2, [1, 0.7, 0.1], [0.3, 0.2, 0]); }
+      R.draw('box', d.x + (d.axis === 'z' ? 0 : 1.35), 1.6, d.z + (d.axis === 'z' ? 1.35 : 0), 0.08, 0.15, 0.08, snap.d[i] ? [0, 1, 0] : [1, 0, 0], snap.d[i] ? [0, 0.8, 0] : [0.8, 0, 0]);
+    });
+    // القاطع
+    const lv = L.fixtures.lever;
+    R.draw('box', lv.x + 0.15, 1.5, lv.z, 0.1, 0.9, 0.12, [0.3, 0.3, 0.3]);
+    R.draw('box', lv.x + 0.3, 1.5 + (s.breaker ? 0.25 : -0.25), lv.z, 0.4, 0.1, 0.1, [0.8, 0.1, 0.1], null, 0, 0, s.breaker ? 0.6 : -0.6);
+    R.draw('sph', lv.x + 0.12, 2.15, lv.z, 0.15, 0.15, 0.15, s.breaker ? [0, 1, 0] : [1, 0, 0], s.breaker ? [0, 0.9, 0] : [1, 0, 0]);
+    // عناصر متوهجة
+    for (const g of World.glows) {
+      if (g.kind === 'core') { const h = Math.min(1, s.heat / 110), fl = s.engineOk ? 1 : (Math.random() < 0.3 ? 1 : 0.2), pw = s.breaker ? (0.4 + s.throttle * 0.6) * fl : 0.05; R.draw('cyl', g.x, g.y, g.z, 3.05, 2.2, 3.05, [0.2, 0.2, 0.2], [pw * (0.3 + h), pw * (0.5 - h * 0.35), pw * (1 - h)]); }
+      if (g.kind === 'holo' && !dark) { R.additive(true); R.draw('sph', g.x, g.y + Math.sin(T) * 0.05, g.z, 0.7, 0.7, 0.7, [0, 0, 0], [0.05, 0.4, 0.3], 0, T); R.draw('cyl', g.x, g.y, g.z, 1.4, 0.02, 1.4, [0, 0, 0], [0.1, 0.6, 0.4], 0.3, T); R.additive(false); }
+      if (g.kind === 'coil') { const e = s.breaker ? 0.5 + Math.random() * 0.3 : 0; R.draw('cyl', g.x, g.y, g.z, 1.25, 1.6, 1.25, [0.2, 0.2, 0.2], [e * 0.4, e * 0.6, e]); }
+    }
+    // الكونسولات: شاشات تومض حسب الحالة
+    for (const k in L.stations) {
+      const st = L.stations[k], fx = -Math.sin(st.yaw), fz = -Math.cos(st.yaw);
+      const bad = dark || (k === 'NAV' && !s.radarOk) || (k === 'PILOT' && !s.navOk) || (k === 'ENGINEER' && !s.engineOk);
+      const e = bad ? (Math.random() < 0.5 ? [0.5, 0.05, 0.05] : [0.1, 0, 0]) : [0.1, 0.5 + Math.sin(T * 3 + st.x) * 0.1, 0.8];
+      R.draw('box', st.x + fx * 0.65, 1.21, st.z + fz * 0.65, 1.2, 0.5, 0.02, [0, 0, 0], e, st.yaw, -0.5);
+    }
+    // الأعطال
+    for (const f of snap.f) {
+      const [id, type, x, z, hp] = f;
+      if (type === 'fire') {
+        const sz = 0.5 + hp / 100 * 1.2;
+        R.additive(true);
+        for (let k = 0; k < 4; k++) { const fl = 0.8 + Math.sin(T * 13 + k * 2 + id) * 0.25; R.draw('cone', x + Math.sin(k * 1.7 + id) * 0.4 * sz, sz * 0.5 * fl, z + Math.cos(k * 2.3) * 0.4 * sz, sz * 0.7, sz * fl, sz * 0.7, [0, 0, 0], k % 2 ? [1, 0.35, 0.05] : [1, 0.7, 0.1], 0, T * 2 + k); }
+        R.additive(false);
+        if (Math.random() < 0.4) particle(x + rnd(0.5), sz, z + rnd(0.5), rnd(0.3), 1.5, rnd(0.3), 1.5, [0.15, 0.15, 0.15], 0.25);
+        if (Math.random() < 0.3) particle(x + rnd(0.5), 0.3, z + rnd(0.5), rnd(0.5), 2 + Math.random() * 2, rnd(0.5), 0.6, [1, 0.6, 0.1], 0.06, true);
+      } else if (type === 'leak') {
+        R.draw('box', x, 1.6, z, 0.25, 0.25, 0.25, [0.1, 0.1, 0.1], [0.3, 0, 0], 0, T, 0);
+        const nx = x > 0 ? -1 : 1; const sideX = Math.abs(x) > 1.5;
+        for (let k = 0; k < 2; k++) particle(x, 1.6, z, (sideX ? nx * 4 : rnd(1)) + rnd(0.6), rnd(0.6), (sideX ? 0 : (z > -20 ? -4 : 4)) * 0 + rnd(0.6), 0.6, [0.85, 0.9, 1], 0.18);
+      } else {
+        if (Math.random() < 0.35) for (let k = 0; k < 4; k++) particle(x + rnd(0.3), 1.3, z + rnd(0.3), rnd(3), 2 + Math.random() * 2, rnd(3), 0.4, [0.7, 0.9, 1], 0.05, true);
+        R.draw('sph', x, 2.4, z, 0.3, 0.3, 0.3, [1, 0, 0], [pulse, 0, 0]);
+      }
+    }
+    // العناصر
+    const holders = new Map();
+    for (const i of snap.it) {
+      if (i[5]) { holders.set(i[5], i[1]); continue; }
+      M4.trs(itemMat, i[2], i[3] + 0.3 + Math.sin(T * 2 + i[0]) * 0.04, i[4], 0, T * 0.8 + i[0], Math.PI / 2 * 0.0, 1, 1, 1);
+      drawItemAt(i[1], itemMat, T);
+      if (Math.hypot(i[2] - me.x, i[4] - me.z) < 2.2) R.draw('sph', i[2], i[3] + 0.9, i[4], 0.12, 0.12, 0.12, [1, 1, 1], [1, 1, 0.5]);
+    }
+    // اللاعبون
+    const lab = $('labels'); let html = '';
+    for (const [pid, o] of others) {
+      if (!o.on) continue;
+      drawChar(o.x, o.y, o.z, o.ry, o.color, o.phase, o.an, o.hat, T, 1, holders.get(pid), o, dt);
+      const p = R.project(o.x, o.y + 2.4, o.z);
+      if (p) html += `<div style="left:${p[0]}px;top:${p[1]}px;color:${o.color}">${esc(o.name)}${o.seat ? ' ' + ic(L.stations[o.seat].icon) : ''}</div>`;
+    }
+    lab.innerHTML = html;
+    // الفضاء الخارجي
+    const sunL = toLocalDir(0.5, 0.5, -0.7);
+    R.sun(sunL, [1.1, 1.0, 0.9]);
+    if (stageInfo) {
+      for (const a of stageInfo.asteroids) {
+        if (snap.dead.includes(a.id)) continue;
+        const p = toLocal(a.x, a.y, a.z); if (p[2] > 40 || Math.hypot(p[0], p[1], p[2]) > 1500) continue;
+        R.draw('rock', p[0], p[1], p[2], a.r * 2, a.r * 1.7, a.r * 2.1, [0.42, 0.36, 0.32], null, a.id + T * 0.1, a.id * 2, a.id);
+      }
+      const t = stageInfo.target;
+      if (t) {
+        const p = toLocal(t.x, t.y, t.z);
+        if (t.kind === 'planet') { const d = Math.hypot(p[0], p[1], p[2]) || 1; const q = [p[0] + p[0] / d * 260, p[1] + p[1] / d * 260 - 40, p[2] + p[2] / d * 260]; R.draw('sph', q[0], q[1], q[2], 420, 420, 420, [0.7, 0.4, 0.25], [0.05, 0.02, 0]); R.draw('sph', q[0], q[1], q[2], 430, 6, 430, [0.6, 0.55, 0.4]); }
+        else if (t.kind === 'station') {
+          R.draw('cyl', p[0], p[1], p[2], 8, 40, 8, [0.7, 0.72, 0.8]); R.draw('cyl', p[0], p[1], p[2], 70, 4, 70, [0.6, 0.62, 0.7], null, 0, T * 0.1);
+          R.draw('box', p[0], p[1], p[2], 90, 2, 10, [0.2, 0.3, 0.8], [0.02, 0.05, 0.2], T * 0.1); R.draw('sph', p[0], p[1] + 22, p[2], 4, 4, 4, [0, 1, 0], [0, 1, 0.3]);
+        }
+        if (s.locked) { R.additive(true); const pl = 0.5 + Math.sin(T * 4) * 0.5; R.draw('sph', p[0], p[1], p[2], 14 + pl * 6, 14 + pl * 6, 14 + pl * 6, [0, 0, 0], [0.1, 1 * pl, 0.5 * pl]); R.additive(false); }
+      }
+    }
+    R.sun([0, 1, 0], [0, 0, 0]);
+    // الجسيمات
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.add) p.vy -= 6 * dt;
+      const k = p.life / p.max, sz = p.size * (p.add ? 1 : 2 - k);
+      if (p.add) R.additive(true); else R.setAlpha(k * 0.6);
+      R.draw('box', p.x, p.y, p.z, sz, sz, sz, p.add ? [0, 0, 0] : p.col, p.add ? p.col : [p.col[0] * 0.3, p.col[1] * 0.3, p.col[2] * 0.3], T, T);
+      if (p.add) R.additive(false); else R.setAlpha(1);
+    }
+      // يدين اللاعب والأداة (منظور شخص أول)
+    if (!me.seat) {
+      R.gl.clear(R.gl.DEPTH_BUFFER_BIT);
+      const held = holders.get(myPid), mv = me.an % 10 === 1 || me.an % 10 === 2;
+      const swx = mv ? Math.sin(me.phase) * 0.04 : Math.sin(T * 1.5) * 0.008, swy = mv ? -Math.abs(Math.cos(me.phase)) * 0.04 : Math.sin(T * 2) * 0.01;
+      M4.trs(baseM, eye[0], eye[1], eye[2], -camPitch, camYaw, 0, 1, 1, 1);
+      const col = hex3(prof.color), spr = me.spray ? Math.sin(T * 35) * 0.015 : 0;
+      for (const sd of [-1, 1]) {
+        if (held && sd === -1) continue;
+        drawPart2('cyl', 0.33 * sd + swx, -0.42 + swy, -0.42, 1.2, 0.25 * sd, 0, 0, 0, 0.17, 0.5, 0.17, col);
+        drawPart2('sph', 0.3 * sd + swx, -0.3 + swy + spr, -0.62, 0, 0, 0, 0, 0, 0.2, 0.18, 0.24, WHITE);
+        drawPart2('sph', 0.22 * sd + swx, -0.27 + swy + spr, -0.64, 0, 0, 0, 0, 0, 0.08, 0.12, 0.08, WHITE);
+      }
+      if (held) { M4.trs(partM, 0.28 + swx, -0.3 + swy + spr, -0.8, 0.35, 0.25, 0, 0.55, 0.55, 0.55); const hm = M4.mul(new Float32Array(16), baseM, partM); drawItemAt(held, hm, T); }
+    }
+  }
+
+  function toLocalDir(x, y, z) { const l = Math.hypot(x, y, z); x /= l; y /= l; z /= l; const x1 = x * cyw - z * syw, z1 = x * syw + z * cyw; return [x1, y * cp + z1 * spt, -y * spt + z1 * cp]; }
+  // خلفية القائمة: السفينة تدور
+  function idleRender(dt) {
+    const a = T * 0.15;
+    for (let i = 0; i < 8; i++) { const l = World.roomLights[i]; if (l && i < 7) { R.lights.set([l.x, l.y, l.z], i * 3); R.lightC.set(l.c, i * 3); } else { R.lights.set([0, 0, 0], i * 3); R.lightC.set([0, 0, 0], i * 3); } }
+    R.starRot = M4.trs(M4.create(), 0, 0, 0, 0, a * 0.3, 0, 1, 1, 1);
+    R.begin([Math.sin(a) * 6, 2.2, Math.cos(a) * 6 - 4], [0, 1.4, -4], 1.2, [0.35, 0.35, 0.42], [0, 1, 0], [0, 0, 0]);
+    for (const o of World.statics) R.draw(o.mesh, 0, 0, 0, 0, 0, 0, o.col, o.emis, 0, 0, 0, o.mat);
+    drawChar(Math.sin(T * 0.7) * 1.5, 0, -4 + Math.cos(T * 0.7) * 1.5, T * 0.7 + Math.PI / 2, prof.color, T * 7, 1, prof.hat, T, 1, null, null, dt);
+  }
+  show('menu');
+  requestAnimationFrame(frame);
+  window.__sd = { me, get snap() { return snap; }, send, act, grab, sit, unseat, setUse: v => useHeld = v, inp };
+})();
+
+</script>
+</body>
+</html>
